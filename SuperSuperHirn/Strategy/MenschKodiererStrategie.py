@@ -1,5 +1,4 @@
-from SuperSuperHirn.Model.KodiererStrategie import KodiererStrategie
-
+from Strategy.KodiererStrategie import KodiererStrategie
 
 class MenschKodiererStrategie(KodiererStrategie):
 

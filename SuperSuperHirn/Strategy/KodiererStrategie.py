@@ -1,7 +1,7 @@
 from abc import ABC
 
 
-class KodiererStragetie(ABC):
+class KodiererStrategie(ABC):
 
     def codeFestlegen(self):
         pass

@@ -1,4 +1,4 @@
-import KodiererStrategie
+from Strategy.KodiererStrategie import KodiererStrategie
 
 class Kodierer:
     def __init__(self, strategie: KodiererStrategie):

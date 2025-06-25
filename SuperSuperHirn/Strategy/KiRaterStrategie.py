@@ -1,4 +1,4 @@
-from SuperSuperHirn.Strategy.RaterStrategie import RaterStrategie
+from Strategy.RaterStrategie import RaterStrategie
 
 
 class KiRaterStrategie(RaterStrategie):

@@ -1,5 +1,5 @@
-from SuperSuperHirn.Network.HTTPClient import HTTPClient
-
+from Network.HTTPClient import HTTPClient
+from Strategy.KodiererStrategie import KodiererStrategie
 
 class RemoteKodierer(HTTPClient):
 
