@@ -1,0 +1,3 @@
+class Ergebnis:
+
+    pass
