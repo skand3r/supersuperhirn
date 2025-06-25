@@ -1,4 +1,4 @@
-from Model import Farbe
+from ..Model import Farbe
 
 class Spielrunde:
 

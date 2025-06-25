@@ -1,4 +1,4 @@
-from Strategy.RaterStrategie import RaterStrategie
+from ..Strategy.RaterStrategie import RaterStrategie
 
 
 class MenschRaterStrategie(RaterStrategie):
