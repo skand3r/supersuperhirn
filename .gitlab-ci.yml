@@ -3,6 +3,10 @@
 ## python version
 image: python:3.12.3
 
+default:
+  tags:
+    - python
+
 stages:          # List of stages for jobs, and their order of execution
   - build
   - test
