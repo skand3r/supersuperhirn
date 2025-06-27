@@ -13,10 +13,10 @@ def choose_mode() -> Spielrunde:
     print("2) KI Kodierer / Mensch Rater")
     print("3) KI Kodierer / KI Rater")
     mode = input("Modus: ")
-    if mode.strip() == '1':
+    if mode.strip() == "1":
         kodierer = Kodierer(MenschKodiererStrategie())
         rater = Rater(KiRaterStrategie())
-    elif mode.strip() == '2':
+    elif mode.strip() == "2":
         kodierer = Kodierer(KiKodiererStrategie())
         rater = Rater(MenschRaterStrategie())
     else:

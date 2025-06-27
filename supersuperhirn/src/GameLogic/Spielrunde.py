@@ -14,7 +14,6 @@ class Spielrunde:
         self.rater = rater
         self.ergebnisse: list[Ergebnis] = []
 
-
     def spielStarten(self):
         self.kodierer.code_festlegen()
         while self.versuche < self.MAX_VERSUCHE:
@@ -23,7 +22,7 @@ class Spielrunde:
             self.ergebnisse.append(ergebnis)
             self.versuche += 1
 
-            print (self.kodierer.code)
+            print(self.kodierer.code)
 
             print(f"Versuch {self.versuche}: {[f.name for f in versuch]} -> {ergebnis}")
 
@@ -33,9 +32,8 @@ class Spielrunde:
             print("Keine Versuche mehr. Game Over!")
             return False
 
-
     def spielAbbrechen(self):
-        print ("Spiel abgebrochen")
+        print("Spiel abgebrochen")
 
     def sessionBeenden(self):
-        print ("Session beendet")
+        print("Session beendet")

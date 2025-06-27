@@ -20,8 +20,10 @@ before_script:
     - pipx ensurepath
     - export PATH="$HOME/.local/bin:$PATH"
     - pipx install poetry
+    - pipx install black
     - poetry --version
     - poetry install --no-root
+    - black supersuperhirn/ # fixes styling mistakes
 
 build-job: # This job runs in the build stage, which runs first.
   stage: build

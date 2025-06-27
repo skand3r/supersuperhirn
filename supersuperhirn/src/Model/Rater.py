@@ -7,6 +7,3 @@ class Rater:
 
     def rate(self):
         return self.strategie.code_raten()
-
-
-

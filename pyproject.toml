@@ -1,9 +1,13 @@
 [project]
 name = "supersuperhirn"
 version = "0.1.0"
-description = ""
+description = "A master mind game for Software Engineering 2 course at the HTW university in Berlin"
 authors = [
-    {name = "Al-Bayati",email = "s0580570@htw-berlin.com"}
+    {name = "Ahmed Al-Bayati",email = "s0580570@htw-berlin.com"},
+    {name = "Kacper Purtak", email = "s0587592@htw-berlin"},
+    {name = "Raoul Nzoda Fongang", email = "s0580888@htw-berlin.de"},
+    {name = "Skander Hamouda", email = "s0587878@htw-berlin.de"},
+    {name = "Valeriia Yevseichyk", email = "s0588346@htw-berlin.de"}
 ]
 license = {text = "MIT"}
 readme = "README.md"
