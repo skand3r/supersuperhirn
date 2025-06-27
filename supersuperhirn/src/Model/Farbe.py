@@ -1,4 +1,6 @@
 from enum import Enum
+
+
 class Farbe(Enum):
     ROT = 1
     GRUEN = 2

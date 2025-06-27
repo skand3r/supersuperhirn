@@ -1,5 +1,6 @@
 from ..Strategy.KodiererStrategie import KodiererStrategie
 
+
 class Kodierer:
     def __init__(self, strategie: KodiererStrategie):
         self.strategie = strategie
@@ -11,4 +12,3 @@ class Kodierer:
 
     def code_bewerten(self, versuch):
         return self.strategie.code_bewerten(versuch)
-
