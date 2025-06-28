@@ -1,4 +1,4 @@
-from ..Strategy.KodiererStrategie import KodiererStrategie
+from src.Strategy.KodiererStrategie import KodiererStrategie
 
 
 class Kodierer:
