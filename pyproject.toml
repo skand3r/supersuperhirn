@@ -3,7 +3,7 @@ name = "supersuperhirn"
 version = "0.1.0"
 description = "A master mind game for Software Engineering 2 course at the university HTW in Berlin"
 authors = [
-    {name = "Ahmed Al-Bayati", email = "s0580570@htw-berlin.com"},
+    {name = "Ahmed Al-Bayati", email = "s0580570@htw-berlin.de"},
     {name = "Kacper Purtak", email = "s0587592@htw-berlin.de"},
     {name = "Raoul Nzoda Fongang", email = "s0580888@htw-berlin.de"},
     {name = "Skander Hamouda", email = "s0587878@htw-berlin.de"},
@@ -15,6 +15,10 @@ requires-python = ">=3.11"
 dependencies = [
     "requests (>=2.32.4,<3.0.0)",
     "pytest (>=8.4.1,<9.0.0)"
+]
+
+packages = [
+  { include = "supersuperhirn", from = "src" }
 ]
 
 

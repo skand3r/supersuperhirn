@@ -1,8 +1,8 @@
 import random
 from typing import List
 
-from ..Model.Farbe import Farbe
-from ..Strategy.RaterStrategie import RaterStrategie
+from src.supersuperhirn.models.Farbe import Farbe
+from ..strategy.RaterStrategie import RaterStrategie
 
 
 class KiRaterStrategie(RaterStrategie):

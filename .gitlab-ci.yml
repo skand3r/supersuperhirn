@@ -23,7 +23,8 @@ before_script:
     - pipx install black
     - poetry --version
     - poetry install --no-root
-    - black supersuperhirn/ # fixes styling mistakes
+    - black src/ # fixes styling mistakes
+    - black tests/
 
 build-job: # This job runs in the build stage, which runs first.
   stage: build

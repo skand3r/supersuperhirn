@@ -1,10 +1,10 @@
-from supersuperhirn.src.GameLogic.Spielrunde import Spielrunde
-from supersuperhirn.src.Model.Kodierer import Kodierer
-from supersuperhirn.src.Model.Rater import Rater
-from supersuperhirn.src.Strategy.KiKodiererStrategie import KiKodiererStrategie
-from supersuperhirn.src.Strategy.KiRaterStrategie import KiRaterStrategie
-from supersuperhirn.src.Strategy.MenschKodiererStrategie import MenschKodiererStrategie
-from supersuperhirn.src.Strategy.MenschRaterStrategie import MenschRaterStrategie
+from src.supersuperhirn.core.Spielrunde import Spielrunde
+from src.supersuperhirn.models.Kodierer import Kodierer
+from src.supersuperhirn.models.Rater import Rater
+from src.supersuperhirn.strategy.KiKodiererStrategie import KiKodiererStrategie
+from src.supersuperhirn.strategy.KiRaterStrategie import KiRaterStrategie
+from src.supersuperhirn.strategy.MenschKodiererStrategie import MenschKodiererStrategie
+from src.supersuperhirn.strategy.MenschRaterStrategie import MenschRaterStrategie
 
 
 def choose_mode() -> Spielrunde:

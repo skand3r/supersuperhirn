@@ -1,7 +1,6 @@
-from ..Model import Farbe
-from ..Model.Ergebnis import Ergebnis
-from ..Model.Kodierer import Kodierer
-from ..Model.Rater import Rater
+from ..models.Ergebnis import Ergebnis
+from ..models.Kodierer import Kodierer
+from ..models.Rater import Rater
 
 
 class Spielrunde:
