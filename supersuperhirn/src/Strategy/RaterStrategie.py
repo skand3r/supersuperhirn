@@ -1,7 +1,7 @@
 from abc import ABC
 from typing import List
 
-from ..Model.Farbe import Farbe
+from supersuperhirn.src.Model.Farbe import Farbe
 
 
 class RaterStrategie(ABC):
