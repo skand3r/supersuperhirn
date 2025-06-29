@@ -29,8 +29,8 @@ class Spielrunde:
             if ergebnis.schwarz == 5:
                 print("Der Rater hat gewonnen!")
                 return True
-            print("Keine Versuche mehr. Game Over!")
-            return False
+        print("Keine Versuche mehr. Game Over!")
+        return False
 
     def spielAbbrechen(self):
         print("Spiel abgebrochen")
