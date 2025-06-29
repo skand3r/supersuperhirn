@@ -1,8 +1,4 @@
-import HTTPClient
-from ..Strategy import KodiererStrategie
-
-
-class RemoteKodierer(HTTPClient):
+class RemoteKodierer:
 
     def sendeAnfrage(self):
         pass

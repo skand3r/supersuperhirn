@@ -1,0 +1,16 @@
+import requests
+import Move
+import IHTTPClient
+
+
+class HTTPClient(IHTTPClient):
+    def __init__(self, server_url: str):
+        self.server_url = server_url
+
+    def sende_anfrage(self, move: Move) -> str:
+        headers = {'Content-Type': 'application/json'}
+        response = requests.post(self.server_url, data=move.to_json(), headers=headers)
+        return response.text
+
+    def empfange_antwort(self, response: str) -> Move:
+        return Move.from_json(response)
