@@ -1,9 +1,9 @@
 import random
 from typing import List
 
-from supersuperhirn.src.Model.Ergebnis import Ergebnis
-from supersuperhirn.src.Model.Farbe import Farbe
-from supersuperhirn.src.Strategy.KodiererStrategie import KodiererStrategie
+from ..Model.Ergebnis import Ergebnis
+from ..Model.Farbe import Farbe
+from ..Strategy.KodiererStrategie import KodiererStrategie
 
 
 class KiKodiererStrategie(KodiererStrategie):
