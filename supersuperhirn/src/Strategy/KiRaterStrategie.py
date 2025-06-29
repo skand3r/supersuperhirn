@@ -1,5 +1,4 @@
 import itertools
-import random
 from typing import List, Optional
 
 from supersuperhirn.src.Model.Ergebnis import Ergebnis
@@ -8,6 +7,19 @@ from supersuperhirn.src.Strategy.RaterStrategie import RaterStrategie
 
 
 class KiRaterStrategie(RaterStrategie):
+    """
+    KI strategy that guesses the secret color code by filtering all possible candidates
+    based on feedback from previous attempts.
+
+    Example of usage:
+        secret_code = [Farbe.ROT, Farbe.GRUEN, Farbe.BLAU, Farbe.GELB, Farbe.SCHWARZ]
+        ki = KiRaterStrategie()
+        kodierer = KiKodiererStrategie()
+        feedback = None
+
+        guess = ki.code_raten(feedback)
+        feedback = kodierer.code_bewerten(guess)
+    """
 
     def __init__(self):
         self.farben = list(Farbe)
