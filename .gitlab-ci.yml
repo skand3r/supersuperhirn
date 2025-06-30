@@ -22,11 +22,10 @@ before_script:
     - pipx install poetry
     - pipx install black
     - poetry --version
-    - poetry install --no-root
+    - poetry install 
     - black src/ # fixes styling mistakes
     - black tests/
-    - cd $CI_PROJECT_DIR
-    - export PYTHONPATH=$PYTHONPATH:.
+   # - export PYTHONPATH=$PYTHONPATH:.
 
 build-job: # This job runs in the build stage, which runs first.
   stage: build
