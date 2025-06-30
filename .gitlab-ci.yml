@@ -23,7 +23,9 @@ before_script:
     - pipx install black
     - poetry --version
     - poetry install
-    - black supersuperhirn/ # fixes styling mistakes
+    - black src/ # fixes styling mistakes
+    - black tests/
+   # - export PYTHONPATH=$PYTHONPATH:.
 
 build-job: # This job runs in the build stage, which runs first.
   stage: build

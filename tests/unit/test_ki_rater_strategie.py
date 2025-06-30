@@ -1,8 +1,8 @@
 import unittest
 
-from supersuperhirn.src.Strategy.KiKodiererStrategie import KiKodiererStrategie
-from supersuperhirn.src.Strategy.KiRaterStrategie import KiRaterStrategie
-from supersuperhirn.src.Model.Farbe import Farbe
+from supersuperhirn.strategy.KiKodiererStrategie import KiKodiererStrategie
+from supersuperhirn.strategy.KiRaterStrategie import KiRaterStrategie
+from supersuperhirn.models.Farbe import Farbe
 
 
 class TestKiRaterStrategie(unittest.TestCase):

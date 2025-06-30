@@ -1,4 +1,4 @@
-from src.Strategy.KodiererStrategie import KodiererStrategie
+from supersuperhirn.strategy.KodiererStrategie import KodiererStrategie
 
 
 class Kodierer:
