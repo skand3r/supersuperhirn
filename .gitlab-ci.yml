@@ -22,7 +22,7 @@ before_script:
     - pipx install poetry
     - pipx install black
     - poetry --version
-    - poetry install 
+    - poetry install
     - black src/ # fixes styling mistakes
     - black tests/
    # - export PYTHONPATH=$PYTHONPATH:.
