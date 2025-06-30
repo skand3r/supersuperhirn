@@ -1,7 +1,7 @@
 from typing import List
 
-from ..Model.Farbe import Farbe
-from ..Strategy.RaterStrategie import RaterStrategie
+from ..models.Farbe import Farbe
+from ..strategy.RaterStrategie import RaterStrategie
 
 
 class MenschRaterStrategie(RaterStrategie):

@@ -1,7 +1,6 @@
-from ..Model import Farbe
-from ..Model.Ergebnis import Ergebnis
-from ..Model.Kodierer import Kodierer
-from ..Model.Rater import Rater
+from ..models.Ergebnis import Ergebnis
+from ..models.Kodierer import Kodierer
+from ..models.Rater import Rater
 
 
 class Spielrunde:
@@ -29,8 +28,8 @@ class Spielrunde:
             if ergebnis.schwarz == 5:
                 print("Der Rater hat gewonnen!")
                 return True
-            print("Keine Versuche mehr. Game Over!")
-            return False
+        print("Keine Versuche mehr. Game Over!")
+        return False
 
     def spielAbbrechen(self):
         print("Spiel abgebrochen")

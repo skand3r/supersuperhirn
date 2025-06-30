@@ -1,4 +1,4 @@
-from ..Strategy.RaterStrategie import RaterStrategie
+from ..strategy.RaterStrategie import RaterStrategie
 
 
 class Rater:
