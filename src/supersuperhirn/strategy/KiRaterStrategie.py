@@ -1,7 +1,7 @@
 import random
 from typing import List
 
-from src.supersuperhirn.models.Farbe import Farbe
+from supersuperhirn.models.Farbe import Farbe
 from ..strategy.RaterStrategie import RaterStrategie
 
 

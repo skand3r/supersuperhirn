@@ -1,5 +1,5 @@
-from Network.HTTPClient import HTTPClient
-from Strategy.RaterStrategie import RaterStrategie
+from supersuperhirn.network.HTTPClient import HTTPClient
+from supersuperhirn.strategy.RaterStrategie import RaterStrategie
 
 
 class RemoteRater(HTTPClient):

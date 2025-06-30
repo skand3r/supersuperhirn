@@ -1,8 +1,8 @@
 from typing import List
 
-from src.Model.Ergebnis import Ergebnis
-from src.Model.Farbe import Farbe
-from src.Strategy.KodiererStrategie import KodiererStrategie
+from supersuperhirn.models.Ergebnis import Ergebnis
+from supersuperhirn.models.Farbe import Farbe
+from supersuperhirn.strategy.KodiererStrategie import KodiererStrategie
 
 
 class MenschKodiererStrategie(KodiererStrategie):

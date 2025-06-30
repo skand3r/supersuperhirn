@@ -1,10 +1,10 @@
-from src.supersuperhirn.core.Spielrunde import Spielrunde
-from src.supersuperhirn.models.Kodierer import Kodierer
-from src.supersuperhirn.models.Rater import Rater
-from src.supersuperhirn.strategy.KiKodiererStrategie import KiKodiererStrategie
-from src.supersuperhirn.strategy.KiRaterStrategie import KiRaterStrategie
-from src.supersuperhirn.strategy.MenschKodiererStrategie import MenschKodiererStrategie
-from src.supersuperhirn.strategy.MenschRaterStrategie import MenschRaterStrategie
+from supersuperhirn.core.Spielrunde import Spielrunde
+from supersuperhirn.models.Kodierer import Kodierer
+from supersuperhirn.models.Rater import Rater
+from supersuperhirn.strategy.KiKodiererStrategie import KiKodiererStrategie
+from supersuperhirn.strategy.KiRaterStrategie import KiRaterStrategie
+from supersuperhirn.strategy.MenschKodiererStrategie import MenschKodiererStrategie
+from supersuperhirn.strategy.MenschRaterStrategie import MenschRaterStrategie
 
 
 def choose_mode() -> Spielrunde:
