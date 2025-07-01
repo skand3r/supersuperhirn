@@ -1,5 +1,5 @@
-from Spielrunde import Spielrunde
-from SuperSuperHirn.Model.Ergebnis import Ergebnis
+from supersuperhirn.core.Spielrunde import Spielrunde
+from supersuperhirn.models.Ergebnis import Ergebnis
 
 
 class Spielbrett:
@@ -7,5 +7,5 @@ class Spielbrett:
         self.spielErgebnis: list[Ergebnis] = []
         self.spielRunde = Spielrunde()
 
-    def ergebnisZeigen():
+    def ergebnisZeigen(self):
         pass
