@@ -1,6 +1,7 @@
 import requests
-import Move
+
 import IHTTPClient
+import Move
 
 
 class HTTPClient(IHTTPClient):

@@ -1,9 +1,10 @@
 import itertools
 from typing import List, Optional
 
+from supersuperhirn.models.Ergebnis import Ergebnis
 from supersuperhirn.models.Farbe import Farbe
 from ..strategy.RaterStrategie import RaterStrategie
-from supersuperhirn.models.Ergebnis import Ergebnis
+
 
 class KiRaterStrategie(RaterStrategie):
     """
