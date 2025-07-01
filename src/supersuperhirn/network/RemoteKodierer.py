@@ -1,4 +1,4 @@
-from supersuperhirn.network.HTTPClient import HTTPClient
+from src.supersuperhirn.network.HTTPClient import HTTPClient
 
 
 class RemoteKodierer(HTTPClient):

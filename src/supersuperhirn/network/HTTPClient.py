@@ -1,7 +1,6 @@
 import requests
-
-import IHTTPClient
-import Move
+from src.supersuperhirn.network import Move
+from src.supersuperhirn.network.IHTTPClient import IHTTPClient
 
 
 class HTTPClient(IHTTPClient):
