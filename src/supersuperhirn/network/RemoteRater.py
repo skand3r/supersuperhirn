@@ -29,3 +29,30 @@ class RemoteRater:
         feedback_move = self.client.empfange_antwort(response)
 
         return feedback_move
+
+    def start_game(self, positions: int, colors: int) -> Move:
+        """
+        Starts a new game on the server and returns the initial game state as Move.
+
+        :param positions: Number of positions the pattern to be guessed will have.
+        :param colors: Maximum number of different colors in the pattern.
+        :return: The initial Move object from the server, containing the new gameid.
+        """
+        # gameid 0 bedeutet, ein neues Spiel zu starten
+        # value ist ein leerer String bei Spielstart
+        initial_move = Move(
+            gameid=0,  # Start a new game
+            gamerid=self.gamerid,
+            positions=positions,
+            colors=colors,
+            value=""  # Empty string at game start
+        )
+
+        response = self.client.sende_anfrage(initial_move)
+        # The answered Move object, containing the new gameid
+        game_start_feedback = self.client.empfange_antwort(response)
+
+        return game_start_feedback
+
+
+
