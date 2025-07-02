@@ -1,8 +1,7 @@
 import requests
 
-from src.supersuperhirn.network.HTTPClient import HTTPClient # cite: 1
-from src.supersuperhirn.network.RemoteRater import RemoteRater # cite: 4
-from src.supersuperhirn.network.Move import Move # cite: 2
+from src.supersuperhirn.network.HTTPClient import HTTPClient
+from src.supersuperhirn.network.RemoteRater import RemoteRater
 
 
 def main():
