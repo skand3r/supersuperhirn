@@ -34,21 +34,23 @@ class Move:
 
     # Serialize Move to JSON
     def to_json(self) -> str:
-        return json.dumps({
-            "gameid": self.gameid,
-            "gamerid": self.gamerid,
-            "positions": self.positions,
-            "colors": self.colors,
-            "value": self.value
-        })
+        return json.dumps(
+            {
+                "gameid": self.gameid,
+                "gamerid": self.gamerid,
+                "positions": self.positions,
+                "colors": self.colors,
+                "value": self.value,
+            }
+        )
 
     # Deserialize JSON to Move
-    def from_json(json_str: str) -> 'Move':
+    def from_json(json_str: str) -> "Move":
         data = json.loads(json_str)
         return Move(
             gameid=data["gameid"],
             gamerid=data["gamerid"],
             positions=data["positions"],
             colors=data["colors"],
-            value=data["value"]
+            value=data["value"],
         )

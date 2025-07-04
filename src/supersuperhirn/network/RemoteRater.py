@@ -22,7 +22,7 @@ class RemoteRater:
             gamerid=self.gamerid,
             positions=positions,
             colors=colors,
-            value=value
+            value=value,
         )
 
         response = self.client.sende_anfrage(move)
@@ -45,7 +45,7 @@ class RemoteRater:
             gamerid=self.gamerid,
             positions=positions,
             colors=colors,
-            value=""  # Empty string at game start
+            value="",  # Empty string at game start
         )
 
         response = self.client.sende_anfrage(initial_move)
@@ -53,7 +53,3 @@ class RemoteRater:
         game_start_feedback = self.client.empfange_antwort(response)
 
         return game_start_feedback
-
-
-
-

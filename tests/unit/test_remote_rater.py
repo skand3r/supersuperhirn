@@ -10,7 +10,9 @@ class TestRemoteRater(unittest.TestCase):
         # Erstelle einfachen Mock statt MagicMock
         self.mock_http_client = Mock()
         self.gamer_id = "TestPlayer123"
-        self.remote_rater = RemoteRater(client=self.mock_http_client, gamerid=self.gamer_id)
+        self.remote_rater = RemoteRater(
+            client=self.mock_http_client, gamerid=self.gamer_id
+        )
 
     def test_code_raten_sends_correct_move_and_receives_feedback(self):
         # Testdaten
@@ -26,7 +28,7 @@ class TestRemoteRater(unittest.TestCase):
             gamerid=self.gamer_id,
             positions=positions,
             colors=colors,
-            value=guessed_value
+            value=guessed_value,
         )
 
         # Erwartetes Feedback-Move-Objekt
@@ -35,7 +37,7 @@ class TestRemoteRater(unittest.TestCase):
             gamerid=self.gamer_id,
             positions=positions,
             colors=colors,
-            value=feedback_value
+            value=feedback_value,
         )
 
         # Mock-Konfiguration
@@ -44,8 +46,9 @@ class TestRemoteRater(unittest.TestCase):
         self.mock_http_client.empfange_antwort.return_value = expected_feedback_move
 
         # Methode testen
-        result_move = self.remote_rater.code_raten(game_id, positions, colors, guessed_value)
-
+        result_move = self.remote_rater.code_raten(
+            game_id, positions, colors, guessed_value
+        )
 
         # Assertions
         self.mock_http_client.empfange_antwort.assert_called_once_with(feedback_json)
