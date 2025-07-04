@@ -1,8 +1,8 @@
 import unittest
 from unittest.mock import Mock
-from src.supersuperhirn.network import HTTPClient
-from src.supersuperhirn.network.Move import Move
-from src.supersuperhirn.network.RemoteRater import RemoteRater
+from supersuperhirn.network import HTTPClient
+from supersuperhirn.network.Move import Move
+from supersuperhirn.network.RemoteRater import RemoteRater
 
 
 class TestRemoteRater(unittest.TestCase):
