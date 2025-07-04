@@ -1,5 +1,5 @@
-from src.supersuperhirn.network import IHTTPClient
-from src.supersuperhirn.network.Move import Move
+from supersuperhirn.network import IHTTPClient
+from supersuperhirn.network.Move import Move
 
 
 class RemoteRater:

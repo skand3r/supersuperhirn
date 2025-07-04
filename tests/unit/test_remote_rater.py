@@ -1,6 +1,5 @@
 import unittest
 from unittest.mock import Mock
-from supersuperhirn.network import HTTPClient
 from supersuperhirn.network.Move import Move
 from supersuperhirn.network.RemoteRater import RemoteRater
 
