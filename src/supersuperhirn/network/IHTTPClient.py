@@ -1,5 +1,5 @@
 from abc import ABC, abstractmethod
-
+import socket
 
 class IHTTPClient(ABC):
     @abstractmethod
