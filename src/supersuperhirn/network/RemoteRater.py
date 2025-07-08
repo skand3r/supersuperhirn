@@ -2,6 +2,7 @@ from supersuperhirn.network import IHTTPClient
 from supersuperhirn.network.Move import Move
 
 
+
 class RemoteRater:
     def __init__(self, client: IHTTPClient, gamerid: str):
         self.client = client

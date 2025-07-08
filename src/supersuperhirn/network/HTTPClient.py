@@ -5,8 +5,8 @@ from supersuperhirn.network.IHTTPClient import IHTTPClient
 
 
 class HTTPClient(IHTTPClient):
-    def __init__(self, server_url: str):
-        self.server_url = server_url
+    def __init__(self, ip: str, port: str):
+        self.server_url = f"http://{ip}:{port}"
 
     def sende_anfrage(self, move: Move) -> str:
         headers = {"Content-Type": "application/json"}

@@ -1,20 +1,23 @@
 import requests
-
 from src.supersuperhirn.network.HTTPClient import HTTPClient
 from src.supersuperhirn.network.RemoteRater import RemoteRater
 
 
 def main():
     # values for a new game
-    server_url = "http://mytesturl"
+    server_ip = "141.45.36.152"
+    server_port = "5001"
     gamer_id = "MeinSpieler123"
     initial_positions = 4
     initial_colors = 6
 
+    # helping var
+    server_url = f"http://{server_ip}:{server_port}"
+
     print(f"Versuche, eine Verbindung zum Server '{server_url}' herzustellen...")
 
     try:
-        http_client = HTTPClient(server_url)
+        http_client = HTTPClient(server_ip, server_port)
         remote_rater = RemoteRater(client=http_client, gamerid=gamer_id)
 
         print(
