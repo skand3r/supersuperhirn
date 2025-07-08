@@ -16,3 +16,4 @@ class HTTPClient(IHTTPClient):
 
     def empfange_antwort(self, response: str) -> Move:
         return Move.from_json(response)
+
