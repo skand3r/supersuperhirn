@@ -42,20 +42,28 @@ unit-test-job: # This job runs in the test stage.
   script:
     - echo "Running unit tests... This will take about 60 seconds."
     - poetry run pytest
-    - poetry run coverage run -m pytest
-    - poetry run coverage report -m
-    - poetry run coverage xml
-    - poetry run coverage html
-  artifacts:
-    reports:
-      cobertura: coverage.xml
-    paths:
-      - coverage.xml
-      - htmlcov/
-    expire_in: 1 week
 
 lint-test-job: # This job also runs in the test stage.
   stage: test    # It can run at the same time as unit-test-job (in parallel).
   script:
     - echo "Linting code... This will take about 10 seconds."
     - echo "No lint issues found."
+
+coverage-report-job:
+  stage: test
+  needs: [unit-test-job]
+  script:
+    - echo "Generating coverage report..."
+    - poetry run coverage run -m pytest
+    - poetry run coverage report -m
+    - poetry run coverage xml       
+    - poetry run coverage html      
+  artifacts:
+    reports: 
+      coverage_report:
+        coverage_format: cobertura
+        path: coverage.xml
+    paths:
+      - coverage.xml
+      - htmlcov/
+    expire_in: 1 week
