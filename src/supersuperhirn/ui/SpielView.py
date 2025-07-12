@@ -43,7 +43,7 @@ class SpielbrettFenster(tk.Toplevel):
     def __init__(self, einstellungen, parent, *args, **kwargs):
         super().__init__(*args, **kwargs)
         self.title("Spielbrett")
-        self.geometry("700x850") # Adjusted size for better layout
+        self.geometry("700x900") # Adjusted size for better layout
         self.resizable(False, False)
         self.configure(bg="#f6f2ea")
         self.parent = parent
@@ -53,6 +53,7 @@ class SpielbrettFenster(tk.Toplevel):
         self.versuche = 0
         self.MAX_VERSUCHE = 10
         self.history_guesses_feedback = []  # List of (guess, feedback) tuples
+        self.current_ai_guess: List[Farbe] = [] # Stores the AI's guess for human Kodierer feedback
 
         # Determine roles based on settings
         self.selected_role = self.einstellungen["Rolle"]
@@ -94,7 +95,7 @@ class SpielbrettFenster(tk.Toplevel):
         tk.Label(self, text="SUPERHIRN - SPIELBRETT", font=self.titel_font, bg="#f6f2ea", fg="#0e3959").pack(pady=10)
 
         # Game Canvas for history (replacing tk.Text)
-        self.game_canvas = tk.Canvas(self, width=450, height=600, bg="#cccccc", bd=0, highlightthickness=0) # Grey background for pegs
+        self.game_canvas = tk.Canvas(self, width=600, height=600, bg="#cccccc", bd=0, highlightthickness=0) # Grey background for pegs
         self.game_canvas.pack(pady=10)
 
         # Current Guess Input (for human Rater/Kodierer)
@@ -125,35 +126,50 @@ class SpielbrettFenster(tk.Toplevel):
 
         if self.selected_role == "Als Rater spielen":
             self.guess_button = tk.Button(self.action_button_frame, text="Rate!", font=self.button_font,
-                                          bg="#ffffff", fg="#191919", activebackground="#e5e1db",
+                                          bg="#ffffff", fg="#191919", activebackground="#ffffff", activeforeground="#191919", # Text color changed to black
                                           command=self._handle_human_rater_guess, bd=0, relief="flat")
             self.guess_button.pack(side="left", padx=10)
         elif self.selected_role == "Als Codierer spielen":
             self.set_code_button = tk.Button(self.action_button_frame, text="Code festlegen", font=self.button_font,
-                                             bg="#111111", fg="#ffffff", activebackground="#222",
+                                             bg="#ffffff", fg="#191919", activebackground="#ffffff", activeforeground="#191919",
                                              command=self._handle_human_kodierer_set_code, bd=0, relief="flat")
             self.set_code_button.pack(side="left", padx=10)
-            # Placeholder for human feedback input (requires more complex UI)
-            self.evaluate_button = tk.Button(self.action_button_frame, text="Bewerten (manuell)", font=self.button_font,
-                                             bg="#111111", fg="#ffffff", activebackground="#222",
-                                             command=lambda: messagebox.showinfo("Info", "Diese Funktion erfordert manuelle Eingabe der schwarzen und weißen Stifte."),
-                                             bd=0, relief="flat", state="disabled")
-            self.evaluate_button.pack(side="left", padx=10)
+            # Removed the "Bewerten (manuell)" button
         elif self.selected_role == "KI vs KI ansehen":
             # No interactive buttons for this mode, game runs automatically
             pass
+
+        # Feedback Input Frame (for human Kodierer) - initially hidden
+        self.feedback_frame = tk.LabelFrame(self, text="Feedback", font=self.button_font, bg="#f6f2ea", fg="#191919", padx=10, pady=10)
+        # self.feedback_frame.pack(pady=10) # Packed when needed
+
+        tk.Label(self.feedback_frame, text="Schwarz:", font=self.button_font, bg="#f6f2ea", fg="#191919").pack(side="left", padx=5)
+        self.black_pins_var = tk.StringVar(self.feedback_frame, value="0")
+        self.black_input = tk.Spinbox(self.feedback_frame, from_=0, to=5, textvariable=self.black_pins_var, width=5, font=self.button_font, bg="#f6f2ea", fg="#191919")
+        self.black_input.pack(side="left", padx=5)
+
+        tk.Label(self.feedback_frame, text="Weiss:", font=self.button_font, bg="#f6f2ea", fg="#191919").pack(side="left", padx=5)
+        self.white_pins_var = tk.StringVar(self.feedback_frame, value="0")
+        self.white_input = tk.Spinbox(self.feedback_frame, from_=0, to=5, textvariable=self.white_pins_var, width=5, font=self.button_font, bg="#f6f2ea", fg="#191919")
+        self.white_input.pack(side="left", padx=5)
+
+        self.submit_feedback_button = tk.Button(self.feedback_frame, text="Feedback abgeben", font=self.button_font,
+                                                bg="#111111", fg="#191919", activebackground="#111111", activeforeground="#ffffff",
+                                                command=self._submit_feedback, bd=0, relief="flat")
+        self.submit_feedback_button.pack(side="left", padx=10)
+
 
         # Navigation Buttons at the bottom
         button_frame = tk.Frame(self, bg="#f6f2ea")
         button_frame.pack(side="bottom", pady=10, fill="x")
 
         btn_schliessen = tk.Button(button_frame, text="Schliessen", font=self.button_font,
-                                   bg="#ffffff", fg="#191919", activebackground="#e5e1db",
+                                   bg="#ffffff", fg="#191919", activebackground="#ffffff", activeforeground="#191919",
                                    width=13, command=self.schliessen)
         btn_schliessen.pack(side="left", padx=30)
 
         btn_zurueck = tk.Button(button_frame, text="Zurück", font=self.button_font,
-                                bg="#ffffff", fg="#191919", activebackground="#e5e1db",
+                                bg="#ffffff", fg="#191919", activebackground="#ffffff", activeforeground="#191919",
                                 width=13, command=self.zurueck)
         btn_zurueck.pack(side="right", padx=30)
 
@@ -162,20 +178,9 @@ class SpielbrettFenster(tk.Toplevel):
     def _update_dropdown_color(self, selected_value):
         # Callback for OptionMenu to update its background color
         for var in self.guess_color_vars:
-            if var.get() == selected_value: # This check isn't quite right for the command callback
+            if var.get() == selected_value:
                 dropdown_widget = var._dropdown_widget
                 dropdown_widget.config(bg=self.COLOR_MAP[Farbe[var.get()]])
-            # This needs to be applied to the specific dropdown that was changed
-
-        # A more direct way:
-        # The 'command' of OptionMenu passes the selected value.
-        # This function is called with the value. We need to find *which* dropdown triggered it.
-        # However, Tkinter OptionMenu's command doesn't easily pass the specific widget.
-        # The current implementation of setting the background color of the dropdown
-        # is done when the dropdown is created. To update it dynamically, we need to
-        # know which dropdown triggered the command. A simple way for a fixed number of dropdowns:
-        # Bind a trace to each StringVar.
-        pass # The direct update for dropdowns is handled by the trace below.
 
     def _on_dropdown_change(self, *args):
         # This method is called when any guess_color_var changes
@@ -184,7 +189,6 @@ class SpielbrettFenster(tk.Toplevel):
                 selected_color = Farbe[var.get()]
                 self.guess_color_vars[i]._dropdown_widget.config(bg=self.COLOR_MAP[selected_color])
             except KeyError:
-                # Fallback for unknown color, though should not happen with OptionMenu
                 self.guess_color_vars[i]._dropdown_widget.config(bg="#FFFFFF") # Default white
 
     def _draw_game_state(self):
@@ -207,20 +211,22 @@ class SpielbrettFenster(tk.Toplevel):
             feedback_x_start = self.START_X_FEEDBACK
             feedback_y_offset = self.GUESS_PEG_RADIUS - self.FEEDBACK_PEG_RADIUS # Align feedback pegs vertically
 
-            # Black pegs
-            for k in range(feedback.schwarz):
-                x = feedback_x_start + k * (self.FEEDBACK_PEG_RADIUS * 2 + 5)
-                y = current_y + feedback_y_offset
-                self.game_canvas.create_oval(x - self.FEEDBACK_PEG_RADIUS, y - self.FEEDBACK_PEG_RADIUS,
-                                             x + self.FEEDBACK_PEG_RADIUS, y + self.FEEDBACK_PEG_RADIUS,
-                                             fill=self.COLOR_MAP[Farbe.SCHWARZ], outline="black")
-            # White pegs
-            for k in range(feedback.weiss):
-                x = feedback_x_start + (feedback.schwarz + k) * (self.FEEDBACK_PEG_RADIUS * 2 + 5)
-                y = current_y + feedback_y_offset
-                self.game_canvas.create_oval(x - self.FEEDBACK_PEG_RADIUS, y - self.FEEDBACK_PEG_RADIUS,
-                                             x + self.FEEDBACK_PEG_RADIUS, y + self.FEEDBACK_PEG_RADIUS,
-                                             fill=self.COLOR_MAP[Farbe.WEISS], outline="black")
+            # Only draw feedback pegs if feedback is not None (i.e., not a placeholder)
+            if feedback is not None:
+                # Black pegs
+                for k in range(feedback.schwarz):
+                    x = feedback_x_start + k * (self.FEEDBACK_PEG_RADIUS * 2 + 5)
+                    y = current_y + feedback_y_offset
+                    self.game_canvas.create_oval(x - self.FEEDBACK_PEG_RADIUS, y - self.FEEDBACK_PEG_RADIUS,
+                                                 x + self.FEEDBACK_PEG_RADIUS, y + self.FEEDBACK_PEG_RADIUS,
+                                                 fill=self.COLOR_MAP[Farbe.SCHWARZ], outline="black")
+                # White pegs
+                for k in range(feedback.weiss):
+                    x = feedback_x_start + (feedback.schwarz + k) * (self.FEEDBACK_PEG_RADIUS * 2 + 5)
+                    y = current_y + feedback_y_offset
+                    self.game_canvas.create_oval(x - self.FEEDBACK_PEG_RADIUS, y - self.FEEDBACK_PEG_RADIUS,
+                                                 x + self.FEEDBACK_PEG_RADIUS, y + self.FEEDBACK_PEG_RADIUS,
+                                                 fill=self.COLOR_MAP[Farbe.WEISS], outline="black")
 
             # Draw attempt number
             self.game_canvas.create_text(self.START_X_GUESS - 50, current_y, text=str(i + 1), font=self.button_font, fill="#191919")
@@ -289,43 +295,121 @@ class SpielbrettFenster(tk.Toplevel):
         self.secret_code_set = True
         messagebox.showinfo("Code gesetzt", "Dein geheimer Code wurde festgelegt. Die KI kann nun raten.")
         self.set_code_button.config(state="disabled")
-        self.evaluate_button.config(state="normal")
-        # Start AI guessing process
+        # No evaluate_button to enable here as it's removed
+
+        # Start AI guessing process for the first guess
         self.after(int(self.einstellungen["Verzoegerung"] * 1000), self._run_ai_rater_guess)
+
+    def _show_feedback_input(self):
+        # Disable main action buttons
+        if self.selected_role == "Als Codierer spielen":
+            self.set_code_button.config(state="disabled")
+            # self.evaluate_button.config(state="disabled") # No evaluate_button
+            for var in self.guess_color_vars:
+                var._dropdown_widget.config(state="disabled")
+
+        # Display AI's guess for human to evaluate
+        guess_names = [f.name for f in self.current_ai_guess]
+        messagebox.showinfo("KI's Rateversuch", f"Die KI hat geraten: {guess_names}\nBitte gib die Bewertung ein.")
+
+        # Show feedback input widgets
+        self.feedback_frame.pack(pady=10) # Make frame visible
+        # Reset spinbox values
+        self.black_pins_var.set(0)
+        self.white_pins_var.set(0)
+
+    def _submit_feedback(self):
+        try:
+            schwarz = int(self.black_pins_var.get())
+            weiss = int(self.white_pins_var.get())
+
+            # Validation
+            if not (0 <= schwarz <= 5 and 0 <= weiss <= 5 and (schwarz + weiss) <= 5):
+                messagebox.showerror("Fehler", "Ungültige Anzahl von Pins. Schwarz und Weiß müssen zwischen 0 und 5 sein, und ihre Summe darf 5 nicht überschreiten.")
+                return
+
+            feedback = Ergebnis(schwarz, weiss)
+
+            # Update the last entry in history_guesses_feedback with the actual feedback
+            # Check if history is not empty and the last entry is the one we want to update (i.e., its feedback is None)
+            if self.history_guesses_feedback and self.history_guesses_feedback[-1][1] is None:
+                self.history_guesses_feedback[-1] = (self.current_ai_guess, feedback)
+            else:
+                # Fallback, though shouldn't happen with correct flow
+                self.history_guesses_feedback.append((self.current_ai_guess, feedback))
+
+            self._draw_game_state() # Update canvas to draw feedback pins
+
+            # Hide feedback input widgets
+            self.feedback_frame.pack_forget()
+
+            # Re-enable main action buttons if game not over
+            if self.versuche < self.MAX_VERSUCHE and feedback.schwarz != 5:
+                if self.selected_role == "Als Codierer spielen":
+                    # No evaluate_button to re-enable, relies on auto-trigger
+                    pass
+            else:
+                # Game over
+                if feedback.schwarz == 5:
+                    messagebox.showinfo("Gewonnen!", f"Die KI hat deinen Code in {self.versuche} Versuchen geknackt!")
+                else:
+                    messagebox.showinfo("Game Over", f"Die KI konnte deinen Code nicht in {self.MAX_VERSUCHE} Versuchen knacken.\nDein Code war: {[f.name for f in self.kodierer.code]}")
+
+                # Disable all relevant buttons after game over
+                self.set_code_button.config(state="disabled")
+                # No evaluate_button to disable
+                for var in self.guess_color_vars:
+                    var._dropdown_widget.config(state="disabled")
+
+
+            # Continue AI guessing if game not over and AI didn't win
+            if self.versuche < self.MAX_VERSUCHE and feedback.schwarz != 5:
+                self.after(int(self.einstellungen["Verzoegerung"] * 1000), self._run_ai_rater_guess) # Trigger next AI guess
+
+
+        except ValueError:
+            messagebox.showerror("Fehler", "Bitte geben Sie gültige Zahlen für die Pins ein.")
+
 
     def _run_ai_rater_guess(self):
         if not self.secret_code_set:
             messagebox.showerror("Fehler", "Bitte legen Sie zuerst den geheimen Code fest.")
-            self.evaluate_button.config(state="disabled")
+            # No evaluate_button to disable
             return
 
         if self.versuche >= self.MAX_VERSUCHE:
             messagebox.showinfo("Game Over", "KI Rater: Keine Versuche mehr. Game Over!")
-            self.evaluate_button.config(state="disabled")
+            # No evaluate_button to disable
             return
 
         # AI Rater makes a guess
-        last_feedback = self.history_guesses_feedback[-1][1] if self.history_guesses_feedback else None
-        guess = self.rater.strategie.code_raten(last_feedback)
+        last_feedback = self.history_guesses_feedback[-1][1] if self.history_guesses_feedback and self.history_guesses_feedback[-1][1] is not None else None
+        ai_guess = self.rater.strategie.code_raten(last_feedback)
+        self.current_ai_guess = ai_guess # Store the guess
 
-        # In "Als Codierer spielen" mode, the human is supposed to evaluate.
-        # For simplicity in this update, we will treat it as if the AI Kodierer
-        # is providing feedback, just to keep the game flow.
-        # A proper human Kodierer would require manual input of black/white pegs.
-        feedback = self.kodierer.code_bewerten(guess) # AI Kodierer evaluates programmatically
+        if self.selected_role == "Als Codierer spielen":
+            # Add the guess to history with temporary/empty feedback (None for now)
+            self.history_guesses_feedback.append((ai_guess, None))
+            self.versuche += 1 # Increment attempts now for display
+            self._draw_game_state() # Draw the guess (feedback pins will be empty)
 
-        self.history_guesses_feedback.append((guess, feedback))
-        self.versuche += 1
-        self._draw_game_state() # Update the canvas with new state
+            # Human Kodierer needs to provide feedback via GUI
+            self._show_feedback_input()
+        else: # KI vs KI or Human Rater/AI Kodierer (where AI is Kodierer)
+            # KI Kodierer evaluates the guess
+            feedback = self.kodierer.code_bewerten(ai_guess)
+            self.history_guesses_feedback.append((ai_guess, feedback))
+            self.versuche += 1
+            self._draw_game_state() # Update the canvas with new state
 
-        if feedback.schwarz == 5:
-            messagebox.showinfo("KI gewonnen!", f"Die KI hat den Code in {self.versuche} Versuchen geknackt!")
-            self.evaluate_button.config(state="disabled")
-        elif self.versuche >= self.MAX_VERSUCHE:
-            messagebox.showinfo("KI Game Over", "KI konnte den Code nicht knacken.")
-            self.evaluate_button.config(state="disabled")
-        else:
-            self.after(int(self.einstellungen["Verzoegerung"] * 1000), self._run_ai_rater_guess)
+            if feedback.schwarz == 5:
+                messagebox.showinfo("KI gewonnen!", f"Die KI hat den Code in {self.versuche} Versuchen geknackt!")
+                # No evaluate_button to disable
+            elif self.versuche >= self.MAX_VERSUCHE:
+                messagebox.showinfo("KI Game Over", "KI konnte den Code nicht knacken.")
+                # No evaluate_button to disable
+            else:
+                self.after(int(self.einstellungen["Verzoegerung"] * 1000), self._run_ai_rater_guess)
 
 
     def _run_ki_vs_ki_game(self):
@@ -366,4 +450,3 @@ class SpielbrettFenster(tk.Toplevel):
     def _bind_dropdown_traces(self):
         for var in self.guess_color_vars:
             var.trace_add("write", self._on_dropdown_change)
-
