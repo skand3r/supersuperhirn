@@ -126,12 +126,12 @@ class SpielbrettFenster(tk.Toplevel):
 
         if self.selected_role == "Als Rater spielen":
             self.guess_button = tk.Button(self.action_button_frame, text="Rate!", font=self.button_font,
-                                          bg="#ffffff", fg="#191919", activebackground="#ffffff", activeforeground="#191919", # Text color changed to black
+                                          bg="#ffffff", fg="#111", activebackground="#e5e1db",
                                           command=self._handle_human_rater_guess, bd=0, relief="flat")
             self.guess_button.pack(side="left", padx=10)
         elif self.selected_role == "Als Codierer spielen":
             self.set_code_button = tk.Button(self.action_button_frame, text="Code festlegen", font=self.button_font,
-                                             bg="#ffffff", fg="#191919", activebackground="#ffffff", activeforeground="#191919",
+                                             bg="#ffffff", fg="#111", activebackground="#e5e1db",
                                              command=self._handle_human_kodierer_set_code, bd=0, relief="flat")
             self.set_code_button.pack(side="left", padx=10)
             # Removed the "Bewerten (manuell)" button
@@ -145,16 +145,16 @@ class SpielbrettFenster(tk.Toplevel):
 
         tk.Label(self.feedback_frame, text="Schwarz:", font=self.button_font, bg="#f6f2ea", fg="#191919").pack(side="left", padx=5)
         self.black_pins_var = tk.StringVar(self.feedback_frame, value="0")
-        self.black_input = tk.Spinbox(self.feedback_frame, from_=0, to=5, textvariable=self.black_pins_var, width=5, font=self.button_font, bg="#f6f2ea", fg="#191919")
+        self.black_input = tk.Spinbox(self.feedback_frame, from_=0, to=5, textvariable=self.black_pins_var, width=5, font=self.button_font, bg="#ffffff", fg="#191919")
         self.black_input.pack(side="left", padx=5)
 
         tk.Label(self.feedback_frame, text="Weiss:", font=self.button_font, bg="#f6f2ea", fg="#191919").pack(side="left", padx=5)
         self.white_pins_var = tk.StringVar(self.feedback_frame, value="0")
-        self.white_input = tk.Spinbox(self.feedback_frame, from_=0, to=5, textvariable=self.white_pins_var, width=5, font=self.button_font, bg="#f6f2ea", fg="#191919")
+        self.white_input = tk.Spinbox(self.feedback_frame, from_=0, to=5, textvariable=self.white_pins_var, width=5, font=self.button_font, bg="#ffffff", fg="#191919")
         self.white_input.pack(side="left", padx=5)
 
         self.submit_feedback_button = tk.Button(self.feedback_frame, text="Feedback abgeben", font=self.button_font,
-                                                bg="#111111", fg="#191919", activebackground="#111111", activeforeground="#ffffff",
+                                                bg="#ffffff", fg="#111", activebackground="#e5e1db",
                                                 command=self._submit_feedback, bd=0, relief="flat")
         self.submit_feedback_button.pack(side="left", padx=10)
 
@@ -164,12 +164,12 @@ class SpielbrettFenster(tk.Toplevel):
         button_frame.pack(side="bottom", pady=10, fill="x")
 
         btn_schliessen = tk.Button(button_frame, text="Schliessen", font=self.button_font,
-                                   bg="#ffffff", fg="#191919", activebackground="#ffffff", activeforeground="#191919",
+                                   bg="#ffffff", fg="#111", activebackground="#e5e1db",
                                    width=13, command=self.schliessen)
         btn_schliessen.pack(side="left", padx=30)
 
         btn_zurueck = tk.Button(button_frame, text="Zurück", font=self.button_font,
-                                bg="#ffffff", fg="#191919", activebackground="#ffffff", activeforeground="#191919",
+                                bg="#ffffff", fg="#111", activebackground="#e5e1db",
                                 width=13, command=self.zurueck)
         btn_zurueck.pack(side="right", padx=30)
 
@@ -293,9 +293,7 @@ class SpielbrettFenster(tk.Toplevel):
 
         self.kodierer.code = code_colors  # Directly set the human kodierer's code
         self.secret_code_set = True
-        messagebox.showinfo("Code gesetzt", "Dein geheimer Code wurde festgelegt. Die KI kann nun raten.")
         self.set_code_button.config(state="disabled")
-        # No evaluate_button to enable here as it's removed
 
         # Start AI guessing process for the first guess
         self.after(int(self.einstellungen["Verzoegerung"] * 1000), self._run_ai_rater_guess)
@@ -310,7 +308,6 @@ class SpielbrettFenster(tk.Toplevel):
 
         # Display AI's guess for human to evaluate
         guess_names = [f.name for f in self.current_ai_guess]
-        messagebox.showinfo("KI's Rateversuch", f"Die KI hat geraten: {guess_names}\nBitte gib die Bewertung ein.")
 
         # Show feedback input widgets
         self.feedback_frame.pack(pady=10) # Make frame visible
