@@ -1,7 +1,6 @@
-from ..Model import Farbe
-from ..Model.Ergebnis import Ergebnis
-from ..Model.Kodierer import Kodierer
-from ..Model.Rater import Rater
+from ..models.Ergebnis import Ergebnis
+from ..models.Kodierer import Kodierer
+from ..models.Rater import Rater
 
 
 class Spielrunde:
@@ -17,7 +16,8 @@ class Spielrunde:
     def spielStarten(self):
         self.kodierer.code_festlegen()
         while self.versuche < self.MAX_VERSUCHE:
-            versuch = self.rater.rate()
+            last_feedback = self.ergebnisse[-1] if self.ergebnisse else None
+            versuch = self.rater.rate(last_feedback)
             ergebnis = self.kodierer.code_bewerten(versuch)
             self.ergebnisse.append(ergebnis)
             self.versuche += 1
