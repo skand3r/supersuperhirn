@@ -1,10 +1,10 @@
 import unittest
 
-from supersuperhirn.src.Model.Farbe import Farbe
-from supersuperhirn.src.Strategy.KiKodiererStrategie import KiKodiererStrategie
+from supersuperhirn.models.Farbe import Farbe
+from supersuperhirn.strategy.KiKodiererStrategie import KiKodiererStrategie
 
 
-class TestKiKodiererStrategie(unittest.TestCase):
+class test_ki_kodierer_strategie(unittest.TestCase):
 
     def test_code_festlegen_length_and_values(self):
         strategy = KiKodiererStrategie()

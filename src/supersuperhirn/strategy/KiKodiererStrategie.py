@@ -13,7 +13,6 @@ class KiKodiererStrategie(KodiererStrategie):
 
     def code_festlegen(self) -> List[Farbe]:
         self.code = [random.choice(list(Farbe)) for _ in range(5)]
-        print(self.code)
         return self.code
 
     def code_bewerten(self, versuch: List[Farbe]) -> Ergebnis:
