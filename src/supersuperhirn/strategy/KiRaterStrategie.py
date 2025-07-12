@@ -1,9 +1,10 @@
 import itertools
 from typing import List, Optional
 
+from supersuperhirn.models.Ergebnis import Ergebnis
 from supersuperhirn.models.Farbe import Farbe
 from ..strategy.RaterStrategie import RaterStrategie
-from supersuperhirn.models.Ergebnis import Ergebnis
+
 
 class KiRaterStrategie(RaterStrategie):
     """
@@ -27,14 +28,24 @@ class KiRaterStrategie(RaterStrategie):
         self.history = []
         self.last_guess = None
 
-
     def bewertung(self, secret_code, player_guess) -> Ergebnis:
         # Count black pegs: correct color in the correct position
-        black = sum(secret_color == guess_color for secret_color, guess_color in zip(secret_code, player_guess))
+        black = sum(
+            secret_color == guess_color
+            for secret_color, guess_color in zip(secret_code, player_guess)
+        )
 
         # Collect colors that are not in the correct position
-        remaining_secret = [secret_color for secret_color, guess_color in zip(secret_code, player_guess) if secret_color != guess_color]
-        remaining_guess = [guess_color for secret_color, guess_color in zip(secret_code, player_guess) if secret_color != guess_color]
+        remaining_secret = [
+            secret_color
+            for secret_color, guess_color in zip(secret_code, player_guess)
+            if secret_color != guess_color
+        ]
+        remaining_guess = [
+            guess_color
+            for secret_color, guess_color in zip(secret_code, player_guess)
+            if secret_color != guess_color
+        ]
 
         # Count white pegs: correct color, wrong position
         white = 0
@@ -51,9 +62,12 @@ class KiRaterStrategie(RaterStrategie):
 
             self.history.append((self.last_guess, feedback))
             self.candidates = [
-                possible_code for possible_code in self.candidates
-                if all(self.bewertung(possible_code, previous_guess) == previous_feedback
-                       for previous_guess, previous_feedback in self.history)
+                possible_code
+                for possible_code in self.candidates
+                if all(
+                    self.bewertung(possible_code, previous_guess) == previous_feedback
+                    for previous_guess, previous_feedback in self.history
+                )
             ]
 
         if not self.candidates:
