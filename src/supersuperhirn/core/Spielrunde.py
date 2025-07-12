@@ -16,7 +16,8 @@ class Spielrunde:
     def spielStarten(self):
         self.kodierer.code_festlegen()
         while self.versuche < self.MAX_VERSUCHE:
-            versuch = self.rater.rate()
+            last_feedback = self.ergebnisse[-1] if self.ergebnisse else None
+            versuch = self.rater.rate(last_feedback)
             ergebnis = self.kodierer.code_bewerten(versuch)
             self.ergebnisse.append(ergebnis)
             self.versuche += 1

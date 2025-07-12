@@ -5,5 +5,5 @@ class Rater:
     def __init__(self, strategie: RaterStrategie):
         self.strategie = strategie
 
-    def rate(self):
-        return self.strategie.code_raten()
+    def rate(self, ergebnis):
+        return self.strategie.code_raten(ergebnis)
