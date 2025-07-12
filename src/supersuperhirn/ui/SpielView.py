@@ -25,7 +25,7 @@ class SpielbrettFenster(tk.Toplevel):
         Farbe.GELB: "#FFFF00",
         Farbe.BLAU: "#0000FF",
         Farbe.ORANGE: "#FFA500",
-        Farbe.BRAUN: "#A52A2A",
+        Farbe.BRAUN: "#994C00",
         Farbe.WEISS: "#FFFFFF",
         Farbe.SCHWARZ: "#000000"
     }
@@ -43,7 +43,7 @@ class SpielbrettFenster(tk.Toplevel):
     def __init__(self, einstellungen, parent, *args, **kwargs):
         super().__init__(*args, **kwargs)
         self.title("Spielbrett")
-        self.geometry("650x700") # Adjusted size for better layout
+        self.geometry("700x850") # Adjusted size for better layout
         self.resizable(False, False)
         self.configure(bg="#f6f2ea")
         self.parent = parent
@@ -94,7 +94,7 @@ class SpielbrettFenster(tk.Toplevel):
         tk.Label(self, text="SUPERHIRN - SPIELBRETT", font=self.titel_font, bg="#f6f2ea", fg="#0e3959").pack(pady=10)
 
         # Game Canvas for history (replacing tk.Text)
-        self.game_canvas = tk.Canvas(self, width=600, height=450, bg="#cccccc", bd=0, highlightthickness=0) # Grey background for pegs
+        self.game_canvas = tk.Canvas(self, width=450, height=600, bg="#cccccc", bd=0, highlightthickness=0) # Grey background for pegs
         self.game_canvas.pack(pady=10)
 
         # Current Guess Input (for human Rater/Kodierer)
@@ -111,7 +111,7 @@ class SpielbrettFenster(tk.Toplevel):
             # Set default value to a valid color (e.g., first in list)
             var.set(self.color_options_names[i % len(self.color_options_names)])
             dropdown = tk.OptionMenu(self.input_frame, var, *self.color_options_names, command=self._update_dropdown_color)
-            dropdown.config(width=8, font=self.button_font, fg="#191919", activebackground="#e5e1db")
+            dropdown.config(width=8, font=self.button_font, fg="#191919", activebackground="#e5e1db", activeforeground="#191919")
             # Set initial background color
             dropdown.config(bg=self.COLOR_MAP[Farbe[var.get()]])
             dropdown.pack(side="left", padx=2)
@@ -125,7 +125,7 @@ class SpielbrettFenster(tk.Toplevel):
 
         if self.selected_role == "Als Rater spielen":
             self.guess_button = tk.Button(self.action_button_frame, text="Rate!", font=self.button_font,
-                                          bg="#111111", fg="#ffffff", activebackground="#222",
+                                          bg="#ffffff", fg="#191919", activebackground="#e5e1db",
                                           command=self._handle_human_rater_guess, bd=0, relief="flat")
             self.guess_button.pack(side="left", padx=10)
         elif self.selected_role == "Als Codierer spielen":
