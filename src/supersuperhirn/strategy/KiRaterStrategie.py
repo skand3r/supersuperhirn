@@ -46,12 +46,18 @@ class KiRaterStrategie(RaterStrategie):
     def code_raten(self, feedback: Optional[Ergebnis] = None) -> List[Farbe]:
         # If feedback from last guess is available, filter out impossible codes
         if feedback is not None and self.last_guess is not None:
+            if feedback.schwarz + feedback.weiss > 5 or feedback.schwarz < 0 or feedback.weiss < 0:
+                raise ValueError("Ungültiges Feedback: Mehr Pegs als möglich.")
+
             self.history.append((self.last_guess, feedback))
             self.candidates = [
                 possible_code for possible_code in self.candidates
                 if all(self.bewertung(possible_code, previous_guess) == previous_feedback
                        for previous_guess, previous_feedback in self.history)
             ]
+
+        if not self.candidates:
+            raise ValueError("Logischer Fehler: Kein möglicher Code mehr übrig. Feedback war wahrscheinlich falsch.")
 
         # Select the next guess from remaining valid candidates
         self.last_guess = self.candidates[0]
