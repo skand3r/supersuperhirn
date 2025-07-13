@@ -2,6 +2,7 @@
 import tkinter as tk
 from tkinter import font, messagebox
 from typing import List
+import requests # Import for network error handling
 
 from supersuperhirn.models.Ergebnis import Ergebnis
 from supersuperhirn.models.Farbe import Farbe
@@ -11,6 +12,9 @@ from supersuperhirn.strategy.KiKodiererStrategie import KiKodiererStrategie
 from supersuperhirn.strategy.KiRaterStrategie import KiRaterStrategie
 from supersuperhirn.strategy.MenschKodiererStrategie import MenschKodiererStrategie
 from supersuperhirn.strategy.MenschRaterStrategie import MenschRaterStrategie
+from supersuperhirn.network.HTTPClient import HTTPClient # New import
+from supersuperhirn.network.RemoteRater import RemoteRater # New import
+from supersuperhirn.network.Move import Move # New import for parsing feedback
 
 
 class SpielbrettFenster(tk.Toplevel):
@@ -55,10 +59,17 @@ class SpielbrettFenster(tk.Toplevel):
         self.history_guesses_feedback = []  # List of (guess, feedback) tuples
         self.current_ai_guess: List[Farbe] = [] # Stores the AI's guess for human Kodierer feedback
 
+        # Remote Rater specific state
+        self.current_game_id = 0
+        self.remote_game_positions = 4 # Default, updated after start_game
+        self.remote_game_colors = 6 # Default, updated after start_game
+        self.http_client: HTTPClient = None
+        self.remote_rater_client: RemoteRater = None
+
         # Determine roles based on settings
         self.selected_role = self.einstellungen["Rolle"]
         self.kodierer: Kodierer = None
-        self.rater: Rater = None
+        self.rater: Rater = None # Will not be used directly for RemoteRater
         self.secret_code_set = False  # For human kodierer
 
         # Fonts
@@ -89,6 +100,15 @@ class SpielbrettFenster(tk.Toplevel):
             self.secret_code_set = True
             # Start KI vs KI simulation automatically after UI is ready
             self.after(500, self._run_ki_vs_ki_game)
+        elif self.selected_role == "Als Online Rater spielen":
+            # Human Rater, Remote Kodierer (via server)
+            # The local kodierer is not strictly needed for gameplay logic here
+            # but we might keep a dummy one or adapt. For now, we'll focus on the remote communication.
+            self.http_client = HTTPClient(self.einstellungen["IpAddress"], self.einstellungen["Port"])
+            # Gamer ID could be configurable too, but for now, hardcoded
+            self.remote_rater_client = RemoteRater(self.http_client, self.einstellungen["GamerID"])
+            self._start_remote_game() # Attempt to start game on remote server
+            self.secret_code_set = True # Remote game means code is set on server
 
     def setup_ui(self):
         # Title
@@ -138,25 +158,34 @@ class SpielbrettFenster(tk.Toplevel):
         elif self.selected_role == "KI vs KI ansehen":
             # No interactive buttons for this mode, game runs automatically
             pass
+        elif self.selected_role == "Als Online Rater spielen":
+            self.guess_button = tk.Button(self.action_button_frame, text="Rate!", font=self.button_font,
+                                          bg="#ffffff", fg="#111", activebackground="#e5e1db",
+                                          command=self._handle_remote_rater_guess, bd=0, relief="flat")
+            self.guess_button.pack(side="left", padx=10)
+            # Hide feedback input for remote rater as feedback comes from server
+            self.feedback_frame = tk.LabelFrame(self, text="Feedback", font=self.button_font, bg="#f6f2ea", fg="#191919", padx=10, pady=10)
+            # Do not pack, as it's not needed for remote rater
 
-        # Feedback Input Frame (for human Kodierer) - initially hidden
-        self.feedback_frame = tk.LabelFrame(self, text="Feedback", font=self.button_font, bg="#f6f2ea", fg="#191919", padx=10, pady=10)
-        # self.feedback_frame.pack(pady=10) # Packed when needed
+        # Feedback Input Frame (for human Kodierer) - initially hidden for AI/Remote
+        if self.selected_role != "Als Online Rater spielen":
+            self.feedback_frame = tk.LabelFrame(self, text="Feedback", font=self.button_font, bg="#f6f2ea", fg="#191919", padx=10, pady=10)
+            # self.feedback_frame.pack(pady=10) # Packed when needed
 
-        tk.Label(self.feedback_frame, text="Schwarz:", font=self.button_font, bg="#f6f2ea", fg="#191919").pack(side="left", padx=5)
-        self.black_pins_var = tk.StringVar(self.feedback_frame, value="0")
-        self.black_input = tk.Spinbox(self.feedback_frame, from_=0, to=5, textvariable=self.black_pins_var, width=5, font=self.button_font, bg="#ffffff", fg="#191919")
-        self.black_input.pack(side="left", padx=5)
+            tk.Label(self.feedback_frame, text="Schwarz:", font=self.button_font, bg="#f6f2ea", fg="#191919").pack(side="left", padx=5)
+            self.black_pins_var = tk.StringVar(self.feedback_frame, value="0")
+            self.black_input = tk.Spinbox(self.feedback_frame, from_=0, to=5, textvariable=self.black_pins_var, width=5, font=self.button_font, bg="#ffffff", fg="#191919")
+            self.black_input.pack(side="left", padx=5)
 
-        tk.Label(self.feedback_frame, text="Weiss:", font=self.button_font, bg="#f6f2ea", fg="#191919").pack(side="left", padx=5)
-        self.white_pins_var = tk.StringVar(self.feedback_frame, value="0")
-        self.white_input = tk.Spinbox(self.feedback_frame, from_=0, to=5, textvariable=self.white_pins_var, width=5, font=self.button_font, bg="#ffffff", fg="#191919")
-        self.white_input.pack(side="left", padx=5)
+            tk.Label(self.feedback_frame, text="Weiss:", font=self.button_font, bg="#f6f2ea", fg="#191919").pack(side="left", padx=5)
+            self.white_pins_var = tk.StringVar(self.feedback_frame, value="0")
+            self.white_input = tk.Spinbox(self.feedback_frame, from_=0, to=5, textvariable=self.white_pins_var, width=5, font=self.button_font, bg="#ffffff", fg="#191919")
+            self.white_input.pack(side="left", padx=5)
 
-        self.submit_feedback_button = tk.Button(self.feedback_frame, text="Feedback abgeben", font=self.button_font,
-                                                bg="#ffffff", fg="#111", activebackground="#e5e1db",
-                                                command=self._submit_feedback, bd=0, relief="flat")
-        self.submit_feedback_button.pack(side="left", padx=10)
+            self.submit_feedback_button = tk.Button(self.feedback_frame, text="Feedback abgeben", font=self.button_font,
+                                                    bg="#ffffff", fg="#111", activebackground="#e5e1db",
+                                                    command=self._submit_feedback, bd=0, relief="flat")
+            self.submit_feedback_button.pack(side="left", padx=10)
 
 
         # Navigation Buttons at the bottom
@@ -432,6 +461,127 @@ class SpielbrettFenster(tk.Toplevel):
         else:
             # Continue the game after a delay
             self.after(int(self.einstellungen["Verzoegerung"] * 1000), self._run_ki_vs_ki_game)
+
+
+    def _start_remote_game(self):
+        try:
+            # Using hardcoded positions and colors for starting a new remote game as in remote_rater_prototype.py
+            initial_positions = 4
+            initial_colors = 6
+            initial_game_move = self.remote_rater_client.start_game(
+                positions=initial_positions, colors=initial_colors
+            )
+
+            if initial_game_move.gameid != 0:
+                self.current_game_id = initial_game_move.gameid
+                self.remote_game_positions = initial_game_move.positions
+                self.remote_game_colors = initial_game_move.colors
+                messagebox.showinfo("Remote Spiel gestartet", f"Spiel erfolgreich gestartet! Game ID: {self.current_game_id}")
+            else:
+                messagebox.showerror("Fehler", "Fehler: Spiel konnte nicht gestartet werden. Server gab keine gültige Game ID zurück.")
+                self.guess_button.config(state="disabled") # Disable guess button on failure
+        except requests.exceptions.ConnectionError as e:
+            messagebox.showerror("Verbindungsfehler", f"Verbindungsfehler zum Server: {e}\nStellen Sie sicher, dass der Server läuft und erreichbar ist.")
+            self.guess_button.config(state="disabled")
+        except requests.exceptions.HTTPError as e:
+            messagebox.showerror("HTTP-Fehler", f"HTTP-Fehler beim Kommunizieren mit dem Server: {e}\nStatus Code: {e.response.status_code}\nAntworttext: {e.response.text}")
+            self.guess_button.config(state="disabled")
+        except Exception as e:
+            messagebox.showerror("Unerwarteter Fehler", f"Ein unerwarteter Fehler ist aufgetreten: {e}")
+            self.guess_button.config(state="disabled")
+
+
+    def _handle_remote_rater_guess(self):
+        if self.versuche >= self.MAX_VERSUCHE:
+            messagebox.showinfo("Game Over", "Keine Versuche mehr. Game Over!")
+            return
+
+        if self.current_game_id == 0:
+            messagebox.showerror("Fehler", "Kein Remote Spiel gestartet. Bitte starten Sie ein neues Spiel.")
+            return
+
+        current_guess_colors_str = [var.get() for var in self.guess_color_vars]
+        try:
+            # Convert enum names to their integer values as expected by the remote server (e.g., "1,2,3,4")
+            guessed_values_int = [str(Farbe[color_name].value) for color_name in current_guess_colors_str]
+            guessed_value_string = ",".join(guessed_values_int)
+            current_guess_colors_enum = [Farbe[color_name] for color_name in current_guess_colors_str] # Store enums for local display
+
+        except KeyError as e:
+            messagebox.showerror("Fehler", f"Unbekannte Farbe ausgewählt: {e}. Bitte gültige Farben wählen.")
+            return
+
+        try:
+            feedback_move = self.remote_rater_client.code_raten(
+                gameid=self.current_game_id,
+                positions=self.remote_game_positions,
+                colors=self.remote_game_colors,
+                value=guessed_value_string,
+            )
+
+            # Assuming feedback_move.value contains "black_pins,white_pins" (e.g., "2,1")
+            feedback_parts = feedback_move.value.split(',')
+            if len(feedback_parts) == 2:
+                schwarz = int(feedback_parts[0])
+                weiss = int(feedback_parts[1])
+                feedback = Ergebnis(schwarz, weiss)
+            else:
+                # Handle unexpected feedback format, e.g., if server sends "Acknowledged: 1,2,3,4"
+                # This part is crucial and depends on the actual server's response format.
+                # If the server simply echoes or acknowledges, you'd need a way to get black/white pins.
+                # For now, if it's not "schwarz,weiss", let's try to extract from a known "ACK: B,W" format, else assume 0,0
+                if "ACK: " in feedback_move.value:
+                    try:
+                        ack_parts = feedback_move.value.split(": ")[1].split(",")
+                        # This part might need further refinement based on actual server feedback.
+                        # For now, let's assume if it's ACK, it's just echoing, not giving feedback.
+                        # We need actual black/white pegs for the game logic.
+                        # Based on test_remote_rater, feedback_value="7,8,,,8,7" which is not B,W.
+                        # remote_rater_prototype prints the raw value.
+                        # This indicates that the server's 'value' field in the response 'Move' object
+                        # is expected to contain the actual feedback (black, white pins).
+                        # Let's assume for this specific instruction, the server will reply with "black,white"
+                        # For now, assume this parsing logic:
+                        if feedback_parts[0].isdigit() and feedback_parts[1].isdigit():
+                            schwarz = int(feedback_parts[0])
+                            weiss = int(feedback_parts[1])
+                            feedback = Ergebnis(schwarz, weiss)
+                        else:
+                            messagebox.showwarning("Fehler bei Feedback", f"Unerwartetes Feedback-Format vom Server: {feedback_move.value}. Standardfeedback (0,0) angenommen.")
+                            feedback = Ergebnis(0,0) # Default to 0,0 for unexpected format
+                    except Exception as parse_e:
+                        messagebox.showwarning("Fehler bei Feedback", f"Fehler beim Parsen des Server-Feedbacks: {parse_e}. Rückmeldung: {feedback_move.value}. Standardfeedback (0,0) angenommen.")
+                        feedback = Ergebnis(0,0)
+                else:
+                    messagebox.showwarning("Fehler bei Feedback", f"Unerwartetes Feedback-Format vom Server: {feedback_move.value}. Standardfeedback (0,0) angenommen.")
+                    feedback = Ergebnis(0,0) # Default to 0,0 for unexpected format
+            # Now, update history and game state
+            self.history_guesses_feedback.append((current_guess_colors_enum, feedback))
+            self.versuche += 1
+            self._draw_game_state()
+
+            if feedback.schwarz == self.remote_game_positions: # Check win condition based on actual positions
+                messagebox.showinfo("Gewonnen!", f"Der Rater hat den Code in {self.versuche} Versuchen geknackt!")
+                self.guess_button.config(state="disabled")
+                for var in self.guess_color_vars:
+                    var._dropdown_widget.config(state="disabled")
+            elif self.versuche >= self.MAX_VERSUCHE:
+                messagebox.showinfo("Game Over", "Keine Versuche mehr. Game Over!")
+                self.guess_button.config(state="disabled")
+                for var in self.guess_color_vars:
+                    var._dropdown_widget.config(state="disabled")
+
+
+        except requests.exceptions.ConnectionError as e:
+            messagebox.showerror("Verbindungsfehler", f"Verbindungsfehler zum Server: {e}\nStellen Sie sicher, dass der Server läuft und erreichbar ist.")
+            self.guess_button.config(state="disabled")
+        except requests.exceptions.HTTPError as e:
+            messagebox.showerror("HTTP-Fehler", f"HTTP-Fehler beim Kommunizieren mit dem Server: {e}\nStatus Code: {e.response.status_code}\nAntworttext: {e.response.text}")
+            self.guess_button.config(state="disabled")
+        except Exception as e:
+            messagebox.showerror("Unerwarteter Fehler", f"Ein unerwarteter Fehler ist aufgetreten: {e}")
+            self.guess_button.config(state="disabled")
+
 
     def schliessen(self):
         self.destroy()

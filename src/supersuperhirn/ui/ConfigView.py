@@ -26,6 +26,7 @@ class EinstellungenFenster(tk.Toplevel):
         # New variables for Remote Rater
         self.ip_address = tk.StringVar(value="127.0.0.1")
         self.port = tk.StringVar(value="5000")
+        self.gamerid = tk.StringVar(value="SuperHirnRemotePlayer")
 
         self.callback_starten = callback_starten
 
@@ -78,17 +79,23 @@ class EinstellungenFenster(tk.Toplevel):
         # Remote Rater Input Fields (initially hidden)
         self.remote_rater_frame = tk.Frame(self, bg="#f6f2ea")
 
-        # IP input group
-        ip_group_frame = tk.Frame(self.remote_rater_frame, bg="#f6f2ea")
-        ip_group_frame.pack(side="left", padx=5, pady=2) # Pack this group horizontally
-        tk.Label(ip_group_frame, text="IP:", font=self.label_font, bg="#f6f2ea", fg="#111111").pack(side="left", padx=(0,5))
-        tk.Entry(ip_group_frame, textvariable=self.ip_address, font=self.radio_font, width=15, bg="#ffffff", fg="#111111").pack(side="left")
+        # Player ID input group
+        gamerid_group_frame = tk.Frame(self.remote_rater_frame, bg="#f6f2ea")
+        gamerid_group_frame.pack(anchor="w", pady=2) # This will be on its own line
+        tk.Label(gamerid_group_frame, text="Spieler-ID:", font=self.label_font, bg="#f6f2ea", fg="#111111").pack(side="left", padx=(0,5))
+        tk.Entry(gamerid_group_frame, textvariable=self.gamerid, font=self.radio_font, width=20, bg="#ffffff", fg="#111111").pack(side="left")
 
-        # Port input group
-        port_group_frame = tk.Frame(self.remote_rater_frame, bg="#f6f2ea")
-        port_group_frame.pack(side="left", padx=5, pady=2) # Pack this group horizontally
-        tk.Label(port_group_frame, text="Port:", font=self.label_font, bg="#f6f2ea", fg="#111111").pack(side="left", padx=(0,5))
-        tk.Entry(port_group_frame, textvariable=self.port, font=self.radio_font, width=7, bg="#ffffff", fg="#111111").pack(side="left")
+        # IP and Port input group (now side-by-side)
+        ip_port_group_frame = tk.Frame(self.remote_rater_frame, bg="#f6f2ea")
+        ip_port_group_frame.pack(anchor="w", pady=2) # This will be on its own line below Player ID
+
+        # IP input
+        tk.Label(ip_port_group_frame, text="IP:", font=self.label_font, bg="#f6f2ea", fg="#111111").pack(side="left", padx=(0,5))
+        tk.Entry(ip_port_group_frame, textvariable=self.ip_address, font=self.radio_font, width=15, bg="#ffffff", fg="#111111").pack(side="left", padx=(0,10))
+
+        # Port input
+        tk.Label(ip_port_group_frame, text="Port:", font=self.label_font, bg="#f6f2ea", fg="#111111").pack(side="left", padx=(0,5))
+        tk.Entry(ip_port_group_frame, textvariable=self.port, font=self.radio_font, width=7, bg="#ffffff", fg="#111111").pack(side="left")
 
 
         # Delay (Verzögerung) - slider with gray line and black knob
@@ -126,7 +133,7 @@ class EinstellungenFenster(tk.Toplevel):
     def _update_role_ui(self, *args):
         """Show/hide IP/Port inputs based on selected role."""
         if self.rolle.get() == "Als Online Rater spielen":
-            self.remote_rater_frame.place(x=40, y=440) # Position below "Verzögerung" label, then move other elements
+            self.remote_rater_frame.place(x=40, y=430) # Position below "Verzögerung" label, then move other elements
             self.canvas_slider.place(x=40, y=550) # Original position
             self.delay_label.place(x=320, y=552) # Original position
             self.starten_button.place(x=50, y=610, width=300, height=55) # Original position
@@ -187,6 +194,7 @@ class EinstellungenFenster(tk.Toplevel):
         if self.rolle.get() == "Als Online Rater spielen":
             einstellungen["IpAddress"] = self.ip_address.get()
             einstellungen["Port"] = self.port.get()
+            einstellungen["GamerID"] = self.gamerid.get()
 
         print("Gewählte Einstellungen:", einstellungen)
         self.withdraw()
