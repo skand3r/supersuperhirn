@@ -9,7 +9,7 @@ class EinstellungenFenster(tk.Toplevel):
     def __init__(self, callback_starten, *args, **kwargs):
         super().__init__(*args, **kwargs)
         self.title("Einstellungen")
-        self.geometry("400x600")
+        self.geometry("400x650")
         self.resizable(False, False)
         self.configure(bg="#f6f2ea")  # beige background
 
@@ -23,10 +23,16 @@ class EinstellungenFenster(tk.Toplevel):
         self.sprache = tk.StringVar(value="English")
         self.rolle = tk.StringVar(value="Als Rater spielen")
         self.verzoegerung = tk.IntVar(value=0)
+        # New variables for Remote Rater
+        self.ip_address = tk.StringVar(value="127.0.0.1")
+        self.port = tk.StringVar(value="5000")
 
         self.callback_starten = callback_starten
 
         self.setup_ui()
+        # Trace changes to the role variable to update UI
+        self.rolle.trace_add("write", self._update_role_ui)
+        self._update_role_ui() # Initial UI update based on default role
 
     def setup_ui(self):
         """
@@ -63,9 +69,30 @@ class EinstellungenFenster(tk.Toplevel):
         tk.Radiobutton(self.rolle_frame, text="KI vs KI ansehen", variable=self.rolle,
                        value="KI vs KI ansehen", font=self.radio_font, bg="#f6f2ea", anchor="w",
                        fg="#111111", selectcolor="#f6f2ea", activebackground="#e5e1db", pady=6).pack(anchor="w", pady=2)
+        # New Remote Rater option
+        tk.Radiobutton(self.rolle_frame, text="Als Online Rater spielen", variable=self.rolle,
+                       value="Als Online Rater spielen", font=self.radio_font, bg="#f6f2ea", anchor="w",
+                       fg="#111111", selectcolor="#f6f2ea", activebackground="#e5e1db", pady=6).pack(anchor="w", pady=2)
+
+
+        # Remote Rater Input Fields (initially hidden)
+        self.remote_rater_frame = tk.Frame(self, bg="#f6f2ea")
+
+        # IP input group
+        ip_group_frame = tk.Frame(self.remote_rater_frame, bg="#f6f2ea")
+        ip_group_frame.pack(side="left", padx=5, pady=2) # Pack this group horizontally
+        tk.Label(ip_group_frame, text="IP:", font=self.label_font, bg="#f6f2ea", fg="#111111").pack(side="left", padx=(0,5))
+        tk.Entry(ip_group_frame, textvariable=self.ip_address, font=self.radio_font, width=15, bg="#ffffff", fg="#111111").pack(side="left")
+
+        # Port input group
+        port_group_frame = tk.Frame(self.remote_rater_frame, bg="#f6f2ea")
+        port_group_frame.pack(side="left", padx=5, pady=2) # Pack this group horizontally
+        tk.Label(port_group_frame, text="Port:", font=self.label_font, bg="#f6f2ea", fg="#111111").pack(side="left", padx=(0,5))
+        tk.Entry(port_group_frame, textvariable=self.port, font=self.radio_font, width=7, bg="#ffffff", fg="#111111").pack(side="left")
+
 
         # Delay (Verzögerung) - slider with gray line and black knob
-        tk.Label(self, text="Verzögerung", font=self.label_font, bg="#f6f2ea", fg="#111111", anchor="w").place(x=40, y=390)
+        tk.Label(self, text="Verzögerung", font=self.label_font, bg="#f6f2ea", fg="#111111", anchor="w").place(x=40, y=510)
         # Custom slider style: gray line, black knob
         self.canvas_slider = tk.Canvas(self, width=320, height=35, bg="#f6f2ea", highlightthickness=0)
         self.canvas_slider.place(x=40, y=415)
@@ -80,7 +107,7 @@ class EinstellungenFenster(tk.Toplevel):
         self.knob = self.canvas_slider.create_oval(0, 8, 20, 28, fill="#111", outline="#111")
         # Label for showing the current delay value
         self.delay_label = tk.Label(self, text=str(self.verzoegerung.get()), font=self.radio_font,
-                                   bg="#f6f2ea", fg="#111111")
+                                    bg="#f6f2ea", fg="#111111")
         self.delay_label.place(x=320, y=417)
 
         # Bind mouse events for slider
@@ -95,6 +122,22 @@ class EinstellungenFenster(tk.Toplevel):
                                         bg="#111111", fg="#000000", activebackground="#222",
                                         command=self.on_starten, bd=0, relief="flat")
         self.starten_button.place(x=50, y=510, width=300, height=55)
+
+    def _update_role_ui(self, *args):
+        """Show/hide IP/Port inputs based on selected role."""
+        if self.rolle.get() == "Als Online Rater spielen":
+            self.remote_rater_frame.place(x=40, y=440) # Position below "Verzögerung" label, then move other elements
+            self.canvas_slider.place(x=40, y=550) # Original position
+            self.delay_label.place(x=320, y=552) # Original position
+            self.starten_button.place(x=50, y=610, width=300, height=55) # Original position
+            self.geometry("400x700") # Adjust window size for new fields
+        else:
+            self.remote_rater_frame.place_forget()
+            self.canvas_slider.place(x=40, y=550) # Original position
+            self.delay_label.place(x=320, y=552) # Original position
+            self.starten_button.place(x=50, y=610, width=300, height=55) # Original position
+            self.geometry("400x700") # Original window size
+
 
     def set_language(self, lang):
         """
@@ -141,6 +184,10 @@ class EinstellungenFenster(tk.Toplevel):
             "Rolle": self.rolle.get(),
             "Verzoegerung": self.verzoegerung.get()
         }
+        if self.rolle.get() == "Als Online Rater spielen":
+            einstellungen["IpAddress"] = self.ip_address.get()
+            einstellungen["Port"] = self.port.get()
+
         print("Gewählte Einstellungen:", einstellungen)
         self.withdraw()
         self.callback_starten(einstellungen, self)
