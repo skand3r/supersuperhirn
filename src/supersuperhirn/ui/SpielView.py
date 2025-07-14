@@ -34,6 +34,17 @@ class SpielbrettFenster(tk.Toplevel):
         Farbe.SCHWARZ: "#000000"
     }
 
+    CODE_MAP = {
+        Farbe.ROT: "1",
+        Farbe.BLAU: "2",
+        Farbe.GRUEN: "3",
+        Farbe.ORANGE: "4",
+        Farbe.GELB: "5",
+        Farbe.BRAUN: "6",
+        Farbe.SCHWARZ: "7",
+        Farbe.WEISS: "8",
+    }
+
     # Define peg dimensions and spacing for drawing on canvas
     GUESS_PEG_RADIUS = 15
     FEEDBACK_PEG_RADIUS = 7
@@ -120,7 +131,7 @@ class SpielbrettFenster(tk.Toplevel):
 
         # Game Canvas for history (replacing tk.Text)
         # fixed-height canvas, only stretch horizontally
-        CANVAS_HEIGHT = 300   # ← shrink this to taste
+        CANVAS_HEIGHT = self.START_Y + self.ROWS_PER_COLUMN * self.ROW_SPACING_Y + 20
         # make room for two 5-row boards side by side
         canvas_width = self.COLUMN_OFFSET_X * self.COLUMNS
         self.game_canvas = tk.Canvas(
@@ -132,7 +143,18 @@ class SpielbrettFenster(tk.Toplevel):
             highlightthickness = 0
         )
          # fill only in X, no expand in Y
-        self.game_canvas.pack(padx=10, pady=(5, 10), fill="x")
+        self.game_canvas.pack(padx=10, pady=(5, 10), fill="both",expand=True)
+
+        # show color coding (eg. ROT = 1, BLAU = 2 ...etc)
+        legend_text = "Legende: " + ", ".join(
+            f"{color.name}={num}" for color, num in self.CODE_MAP.items()
+        )
+        tk.Label(self,
+                 text=legend_text,
+                 font=self.game_text_font,
+                 bg="#f6f2ea",
+                 fg="#191919"
+                 ).pack(pady=(0, 10))
 
         # Current Guess Input (for human Rater/Kodierer)
         self.input_frame = tk.Frame(self, bg="#f6f2ea")
@@ -270,6 +292,13 @@ class SpielbrettFenster(tk.Toplevel):
                         fill=self.COLOR_MAP.get(color_enum, "#CCCCCC"),
                         outline="black"
                     )
+                    # draw the number at the center of the peg
+                    self._create_outlined_text(
+                        x, y,
+                        text=self.CODE_MAP[color_enum],
+                        font=self.game_text_font
+                    )
+
                 # draw feedback pegs if present
                 if feedback:
                     # black pegs
@@ -624,3 +653,20 @@ class SpielbrettFenster(tk.Toplevel):
     def _bind_dropdown_traces(self):
         for var in self.guess_color_vars:
             var.trace_add("write", self._on_dropdown_change)
+
+    def _create_outlined_text(self, x, y, text, font):
+        # draw text in black at 1-pixel offsets
+        for dx, dy in [(-1, 0), (1, 0), (0, -1), (0, 1)]:
+            self.game_canvas.create_text(
+                x + dx, y + dy,
+                text=text,
+                font=font,
+                fill="black"
+            )
+        # then draw the main white text
+        self.game_canvas.create_text(
+            x, y,
+            text=text,
+            font=font,
+            fill="white"
+        )
