@@ -39,15 +39,19 @@ class SpielbrettFenster(tk.Toplevel):
     FEEDBACK_PEG_RADIUS = 7
     PEG_SPACING_X = 40
     ROW_SPACING_Y = 50
+    COLUMNS = 2
+    ROWS_PER_COLUMN = 5
+    COLUMN_OFFSET_X = 450
     START_X_GUESS = 100
     START_X_FEEDBACK = START_X_GUESS + 5 * PEG_SPACING_X + 30 # Offset for feedback
-    START_Y = 100
+    START_Y = 50
     ROW_HEIGHT = 40 # Height of each history row for text or other elements
 
     def __init__(self, einstellungen, parent, *args, **kwargs):
         super().__init__(*args, **kwargs)
         self.title("Spielbrett")
-        self.geometry("700x900") # Adjusted size for better layout
+        self.geometry("950x700")
+        self.minsize(400,400)# Adjusted size for better layout
         self.resizable(False, False)
         self.configure(bg="#f6f2ea")
         self.parent = parent
@@ -115,8 +119,20 @@ class SpielbrettFenster(tk.Toplevel):
         tk.Label(self, text="SUPERHIRN - SPIELBRETT", font=self.titel_font, bg="#f6f2ea", fg="#0e3959").pack(pady=10)
 
         # Game Canvas for history (replacing tk.Text)
-        self.game_canvas = tk.Canvas(self, width=600, height=600, bg="#cccccc", bd=0, highlightthickness=0) # Grey background for pegs
-        self.game_canvas.pack(pady=10)
+        # fixed-height canvas, only stretch horizontally
+        CANVAS_HEIGHT = 300   # ← shrink this to taste
+        # make room for two 5-row boards side by side
+        canvas_width = self.COLUMN_OFFSET_X * self.COLUMNS
+        self.game_canvas = tk.Canvas(
+            self,
+            width = canvas_width,
+            height = CANVAS_HEIGHT,
+            bg = "#cccccc",
+            bd = 0,
+            highlightthickness = 0
+        )
+         # fill only in X, no expand in Y
+        self.game_canvas.pack(padx=10, pady=(5, 10), fill="x")
 
         # Current Guess Input (for human Rater/Kodierer)
         self.input_frame = tk.Frame(self, bg="#f6f2ea")
@@ -221,66 +237,77 @@ class SpielbrettFenster(tk.Toplevel):
                 self.guess_color_vars[i]._dropdown_widget.config(bg="#FFFFFF") # Default white
 
     def _draw_game_state(self):
-        self.game_canvas.delete("all") # Clear previous drawings
+        self.game_canvas.delete("all")
+        total = self.MAX_VERSUCHE
+        per_col = self.ROWS_PER_COLUMN
 
-        # Draw rows for previous guesses and feedback
-        for i, (guess, feedback) in enumerate(self.history_guesses_feedback):
-            # Calculate Y position for the current row
-            current_y = self.START_Y + i * self.ROW_SPACING_Y
+        # --- draw rows (filled or empty) ---
+        for idx in range(total):
+            # Which column (0 or 1) and which row within that column (0..4)?
+            col = idx // per_col
+            row = idx % per_col
 
-            # Draw guess pegs
-            for j, color_enum in enumerate(guess):
-                x = self.START_X_GUESS + j * self.PEG_SPACING_X
-                y = current_y
-                self.game_canvas.create_oval(x - self.GUESS_PEG_RADIUS, y - self.GUESS_PEG_RADIUS,
-                                             x + self.GUESS_PEG_RADIUS, y + self.GUESS_PEG_RADIUS,
-                                             fill=self.COLOR_MAP.get(color_enum, "#CCCCCC"), outline="black")
+            # compute base positions
+            xg_base = self.START_X_GUESS + col * self.COLUMN_OFFSET_X
+            xf_base = self.START_X_FEEDBACK + col * self.COLUMN_OFFSET_X
+            y = self.START_Y + row * self.ROW_SPACING_Y
 
-            # Draw feedback pegs
-            feedback_x_start = self.START_X_FEEDBACK
-            feedback_y_offset = self.GUESS_PEG_RADIUS - self.FEEDBACK_PEG_RADIUS # Align feedback pegs vertically
+            # attempt number
+            self.game_canvas.create_text(
+                xg_base - 50, y,
+                text=str(idx + 1),
+                font=self.button_font, fill="#191919"
+            )
 
-            # Only draw feedback pegs if feedback is not None (i.e., not a placeholder)
-            if feedback is not None:
-                # Black pegs
-                for k in range(feedback.schwarz):
-                    x = feedback_x_start + k * (self.FEEDBACK_PEG_RADIUS * 2 + 5)
-                    y = current_y + feedback_y_offset
-                    self.game_canvas.create_oval(x - self.FEEDBACK_PEG_RADIUS, y - self.FEEDBACK_PEG_RADIUS,
-                                                 x + self.FEEDBACK_PEG_RADIUS, y + self.FEEDBACK_PEG_RADIUS,
-                                                 fill=self.COLOR_MAP[Farbe.SCHWARZ], outline="black")
-                # White pegs
-                for k in range(feedback.weiss):
-                    x = feedback_x_start + (feedback.schwarz + k) * (self.FEEDBACK_PEG_RADIUS * 2 + 5)
-                    y = current_y + feedback_y_offset
-                    self.game_canvas.create_oval(x - self.FEEDBACK_PEG_RADIUS, y - self.FEEDBACK_PEG_RADIUS,
-                                                 x + self.FEEDBACK_PEG_RADIUS, y + self.FEEDBACK_PEG_RADIUS,
-                                                 fill=self.COLOR_MAP[Farbe.WEISS], outline="black")
-
-            # Draw attempt number
-            self.game_canvas.create_text(self.START_X_GUESS - 50, current_y, text=str(i + 1), font=self.button_font, fill="#191919")
-
-
-        # Draw empty rows for remaining attempts for visual consistency
-        for i in range(len(self.history_guesses_feedback), self.MAX_VERSUCHE):
-            current_y = self.START_Y + i * self.ROW_SPACING_Y
-            for j in range(5):
-                x = self.START_X_GUESS + j * self.PEG_SPACING_X
-                y = current_y
-                self.game_canvas.create_oval(x - self.GUESS_PEG_RADIUS, y - self.GUESS_PEG_RADIUS,
-                                             x + self.GUESS_PEG_RADIUS, y + self.GUESS_PEG_RADIUS,
-                                             fill="#aaaaaa", outline="black") # Grey for empty pegs
-            # Draw empty feedback slots
-            for k in range(5): # 5 feedback pegs max (same as guess length)
-                x = self.START_X_FEEDBACK + k * (self.FEEDBACK_PEG_RADIUS * 2 + 5)
-                y = current_y + self.GUESS_PEG_RADIUS - self.FEEDBACK_PEG_RADIUS
-                self.game_canvas.create_oval(x - self.FEEDBACK_PEG_RADIUS, y - self.FEEDBACK_PEG_RADIUS,
-                                             x + self.FEEDBACK_PEG_RADIUS, y + self.FEEDBACK_PEG_RADIUS,
-                                             fill="#dddddd", outline="black") # Lighter grey for empty feedback
-
-            # Draw attempt number
-            self.game_canvas.create_text(self.START_X_GUESS - 50, current_y, text=str(i + 1), font=self.button_font, fill="#191919")
-
+            if idx < len(self.history_guesses_feedback):
+                guess, feedback = self.history_guesses_feedback[idx]
+                # draw the guess pegs
+                for j, color_enum in enumerate(guess):
+                    x = xg_base + j * self.PEG_SPACING_X
+                    self.game_canvas.create_oval(
+                        x - self.GUESS_PEG_RADIUS, y - self.GUESS_PEG_RADIUS,
+                        x + self.GUESS_PEG_RADIUS, y + self.GUESS_PEG_RADIUS,
+                        fill=self.COLOR_MAP.get(color_enum, "#CCCCCC"),
+                        outline="black"
+                    )
+                # draw feedback pegs if present
+                if feedback:
+                    # black pegs
+                    for k in range(feedback.schwarz):
+                        xb = xf_base + k * (self.FEEDBACK_PEG_RADIUS * 2 + 5)
+                        yb = y + (self.GUESS_PEG_RADIUS - self.FEEDBACK_PEG_RADIUS)
+                        self.game_canvas.create_oval(
+                            xb - self.FEEDBACK_PEG_RADIUS, yb - self.FEEDBACK_PEG_RADIUS,
+                            xb + self.FEEDBACK_PEG_RADIUS, yb + self.FEEDBACK_PEG_RADIUS,
+                            fill=self.COLOR_MAP[Farbe.SCHWARZ], outline="black"
+                        )
+                    # white pegs
+                    for k in range(feedback.weiss):
+                        xw = xf_base + (feedback.schwarz + k) * (self.FEEDBACK_PEG_RADIUS * 2 + 5)
+                        yw = y + (self.GUESS_PEG_RADIUS - self.FEEDBACK_PEG_RADIUS)
+                        self.game_canvas.create_oval(
+                            xw - self.FEEDBACK_PEG_RADIUS, yw - self.FEEDBACK_PEG_RADIUS,
+                            xw + self.FEEDBACK_PEG_RADIUS, yw + self.FEEDBACK_PEG_RADIUS,
+                            fill=self.COLOR_MAP[Farbe.WEISS], outline="black"
+                        )
+            else:
+                # draw empty guess pegs
+                for j in range(5):
+                    x = xg_base + j * self.PEG_SPACING_X
+                    self.game_canvas.create_oval(
+                        x - self.GUESS_PEG_RADIUS, y - self.GUESS_PEG_RADIUS,
+                        x + self.GUESS_PEG_RADIUS, y + self.GUESS_PEG_RADIUS,
+                        fill="#aaaaaa", outline="black"
+                    )
+                # draw empty feedback slots
+                for k in range(5):
+                    x = xf_base + k * (self.FEEDBACK_PEG_RADIUS * 2 + 5)
+                    yb = y + (self.GUESS_PEG_RADIUS - self.FEEDBACK_PEG_RADIUS)
+                    self.game_canvas.create_oval(
+                        x - self.FEEDBACK_PEG_RADIUS, yb - self.FEEDBACK_PEG_RADIUS,
+                        x + self.FEEDBACK_PEG_RADIUS, yb + self.FEEDBACK_PEG_RADIUS,
+                        fill="#dddddd", outline="black"
+                    )
 
     def _handle_human_rater_guess(self):
         if self.versuche >= self.MAX_VERSUCHE:
