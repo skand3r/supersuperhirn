@@ -77,6 +77,30 @@ class SpielbrettFenster(tk.Toplevel):
         }
     }
 
+    # Translations for the color enums
+    COLOR_NAMES = {
+        "Deutsch": {
+            Farbe.ROT: "Rot",
+            Farbe.BLAU: "Blau",
+            Farbe.GRUEN: "Grün",
+            Farbe.ORANGE: "Orange",
+            Farbe.GELB: "Gelb",
+            Farbe.BRAUN: "Braun",
+            Farbe.SCHWARZ: "Schwarz",
+            Farbe.WEISS: "Weiß",
+        },
+        "English": {
+            Farbe.ROT: "Red",
+            Farbe.BLAU: "Blue",
+            Farbe.GRUEN: "Green",
+            Farbe.ORANGE: "Orange",
+            Farbe.GELB: "Yellow",
+            Farbe.BRAUN: "Brown",
+            Farbe.SCHWARZ: "Black",
+            Farbe.WEISS: "White",
+        }
+    }
+
     # Define peg dimensions and spacing for drawing on canvas
     GUESS_PEG_RADIUS = 15
     FEEDBACK_PEG_RADIUS = 7
@@ -94,7 +118,8 @@ class SpielbrettFenster(tk.Toplevel):
         super().__init__(*args, **kwargs)
         # determine language
         lang = einstellungen.get("Sprache", "Deutsch")
-        self.texts = self.TEXT.get(lang, self.TEXT["Deutsch"])
+        self.texts = self.TEXT[lang]
+        self.color_names = self.COLOR_NAMES[lang]
         self.title(self.texts["window_title"])
         self.geometry("950x700")
         self.minsize(400,400) # Adjusted size for better layout
@@ -182,7 +207,9 @@ class SpielbrettFenster(tk.Toplevel):
 
         # show color coding (eg. ROT = 1, BLAU = 2 ...etc)
         legend = self.texts["legend"] + ", ".join(
-            f"{c.name}={n}" for c, n in self.CODE_MAP.items())
+            f"{self.color_names[c]}={n}" for c, n in self.CODE_MAP.items()
+        )
+
         tk.Label(self, text=legend, font=self.game_text_font,
                  bg="#f6f2ea", fg="#191919").pack(pady=(0, 10))
 
@@ -192,17 +219,28 @@ class SpielbrettFenster(tk.Toplevel):
 
         # Dropdowns for color selection
         self.guess_color_vars = []
-        self.color_options_enum = list(Farbe) # Use enum members directly for mapping
-        self.color_options_names = [f.name for f in self.color_options_enum]
+        self.color_options_enum = list(Farbe)
+        self.color_options_names = [self.color_names[c]
+                                    for c in self.color_options_enum]
+        self.name_to_enum = {
+            self.color_names[c]: c
+            for c in self.color_options_enum
+        }
 
         for i in range(5):
             var = tk.StringVar(self)
             # Set default value to a valid color (e.g., first in list)
             var.set(self.color_options_names[i % len(self.color_options_names)])
-            dropdown = tk.OptionMenu(self.input_frame, var, *self.color_options_names, command=self._update_dropdown_color)
+            dropdown = tk.OptionMenu(
+                self.input_frame,
+                var,
+                *self.color_options_names,  # 1) localized options here
+                command=lambda val, v=var:  # 3) custom handler signature
+                self._update_dropdown_color(v, val)
+            )
             dropdown.config(width=8, font=self.button_font, fg="#191919", activebackground="#e5e1db", activeforeground="#191919")
             # Set initial background color
-            dropdown.config(bg=self.COLOR_MAP[Farbe[var.get()]])
+            dropdown.config(bg=self.COLOR_MAP[self.name_to_enum[var.get()]])
             dropdown.pack(side="left", padx=2)
             self.guess_color_vars.append(var)
             # Store reference to dropdown widget for later color updates
@@ -277,13 +315,13 @@ class SpielbrettFenster(tk.Toplevel):
         for var in self.guess_color_vars:
             if var.get() == selected_value:
                 dropdown_widget = var._dropdown_widget
-                dropdown_widget.config(bg=self.COLOR_MAP[Farbe[var.get()]])
+                dropdown_widget.config(bg=self.COLOR_MAP[self.name_to_enum[var.get()]])
 
     def _on_dropdown_change(self, *args):
         # This method is called when any guess_color_var changes
         for i, var in enumerate(self.guess_color_vars):
             try:
-                selected_color = Farbe[var.get()]
+                selected_color = self.name_to_enum[var.get()]
                 self.guess_color_vars[i]._dropdown_widget.config(bg=self.COLOR_MAP[selected_color])
             except KeyError:
                 self.guess_color_vars[i]._dropdown_widget.config(bg="#FFFFFF") # Default white
@@ -375,7 +413,9 @@ class SpielbrettFenster(tk.Toplevel):
 
         current_guess_colors_str = [var.get() for var in self.guess_color_vars]
         try:
-            current_guess_colors = [Farbe[color_name] for color_name in current_guess_colors_str]
+            current_guess_colors = [self.name_to_enum[color_name]
+                                    for color_name in current_guess_colors_str]
+
         except KeyError as e:
             messagebox.showerror("Fehler", f"Unbekannte Farbe ausgewählt: {e}. Bitte gültige Farben wählen.")
             return
@@ -589,9 +629,11 @@ class SpielbrettFenster(tk.Toplevel):
         current_guess_colors_str = [var.get() for var in self.guess_color_vars]
         try:
             # Convert enum names to their integer values as expected by the remote server (e.g., "1,2,3,4")
-            guessed_values_int = [str(Farbe[color_name].value) for color_name in current_guess_colors_str]
+            guessed_values_int = [str(self.name_to_enum[color_name].value)
+                                  for color_name in current_guess_colors_str]
             guessed_value_string = ",".join(guessed_values_int)
-            current_guess_colors_enum = [Farbe[color_name] for color_name in current_guess_colors_str] # Store enums for local display
+            current_guess_colors_enum = [self.name_to_enum[color_name]
+                                         for color_name in current_guess_colors_str] # Store enums for local display
 
         except KeyError as e:
             messagebox.showerror("Fehler", f"Unbekannte Farbe ausgewählt: {e}. Bitte gültige Farben wählen.")
