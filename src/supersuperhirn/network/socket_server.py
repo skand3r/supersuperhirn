@@ -1,40 +1,89 @@
 import socket
-import json
+import uuid
+from supersuperhirn.network.Move import Move
 
 HOST = "192.168.1.113"
 PORT = 2222
+MAX_TURNS = 10
+
+# Game state structure: {gameid: {"code": SECRET_CODE, "turns": {gamerid: turn_count}}}
+games = {}
 
 server = socket.socket(socket.AF_INET, socket.SOCK_STREAM)
 server.bind((HOST, PORT))
-server.listen(3)
+server.listen(5)
 
-print(f"[SERVER] Listening on {HOST}:{PORT}...")
+print(f"[SERVER] Running on {HOST}:{PORT}...")
+
+def generate_secret_code(length=4, colors=6):
+    from random import choices
+    return ''.join(choices([str(i) for i in range(colors)], k=length))
 
 while True:
-    communication_socket, address = server.accept()
-    print(f"[SERVER] Connected to {address}")
+    client_socket, addr = server.accept()
+    with client_socket:
+        print(f"[SERVER] Connected by {addr}")
+        data = client_socket.recv(4096).decode("utf-8")
+        if not data:
+            continue
 
-    try:
-        message = communication_socket.recv(4096).decode("utf-8")
-        print("[SERVER] Received raw data:", message)
+        move = Move.from_json(data)
+        gamerid = move.gamerid
 
-        # Try to parse as JSON (assuming it's a Move object)
-        try:
-            move_data = json.loads(message)
-            print("[SERVER] Parsed Move object:", move_data)
+        # Handle new game request
+        if move.gameid == 0:
+            new_gameid = str(uuid.uuid4())
+            secret = generate_secret_code(length=move.positions, colors=move.colors)
+            games[new_gameid] = {"code": secret, "turns": {}}
 
-            # Simulate a server response — modify the value
-            move_data["value"] = "Acknowledged: " + move_data["value"]
-            response = json.dumps(move_data)
-        except json.JSONDecodeError:
-            print("[SERVER] Invalid JSON received.")
-            response = json.dumps({"error": "Invalid JSON"})
+            print(f"[SERVER] New game created with id {new_gameid} and secret {secret}")
 
-        communication_socket.send(response.encode("utf-8"))
+            response_move = Move(
+                gameid=new_gameid,
+                gamerid=gamerid,
+                positions=move.positions,
+                colors=move.colors,
+                value="new_game"
+            )
+            client_socket.sendall(response_move.to_json().encode("utf-8"))
+            continue
 
-    except Exception as e:
-        print(f"[SERVER] Error: {e}")
+        gameid = move.gameid
+        guess = move.value
 
-    finally:
-        communication_socket.close()
-        print(f"[SERVER] Connection with {address} closed")
+        if gameid not in games:
+            print(f"[SERVER] Unknown gameid: {gameid}")
+            continue
+
+        game_data = games[gameid]
+        secret_code = game_data["code"]
+        player_turns = game_data["turns"]
+
+        # Track player turns
+        player_turns.setdefault(gamerid, 0)
+        player_turns[gamerid] += 1
+        turn = player_turns[gamerid]
+
+        print(f"[SERVER] Received guess from {gamerid}: {guess} (turn {turn})")
+
+        # Evaluate guess
+        correct_positions = sum(a == b for a, b in zip(guess, secret_code))
+        correct_colors = sum(min(guess.count(c), secret_code.count(c)) for c in set(guess)) - correct_positions
+
+        if guess == secret_code:
+            result = "win"
+        elif turn >= MAX_TURNS:
+            result = "lose"
+        else:
+            result = f"{correct_positions} correct place(s), {correct_colors} correct color(s)"
+
+        response_move = Move(
+            gameid=gameid,
+            gamerid=gamerid,
+            positions=move.positions,
+            colors=move.colors,
+            value=result
+        )
+
+        client_socket.sendall(response_move.to_json().encode("utf-8"))
+        print(f"[SERVER] Sent response: {result}\n")
