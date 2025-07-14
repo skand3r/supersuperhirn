@@ -1,40 +1,57 @@
 import socket
-import json
+from supersuperhirn.network.Move import Move
 
 HOST = "192.168.1.113"
 PORT = 2222
 
+MAX_TURNS = 10
+SECRET_CODE = "1234"
+
+# Keeps track of how many turns each player has used
+player_turns = {}
+
 server = socket.socket(socket.AF_INET, socket.SOCK_STREAM)
 server.bind((HOST, PORT))
-server.listen(3)
+server.listen(5)
 
-print(f"[SERVER] Listening on {HOST}:{PORT}...")
+print(f"[SERVER] Running on {HOST}:{PORT}...")
 
 while True:
-    communication_socket, address = server.accept()
-    print(f"[SERVER] Connected to {address}")
+    client_socket, addr = server.accept()
+    with client_socket:
+        print(f"[SERVER] Connected by {addr}")
+        data = client_socket.recv(4096).decode("utf-8")
+        if not data:
+            continue
 
-    try:
-        message = communication_socket.recv(4096).decode("utf-8")
-        print("[SERVER] Received raw data:", message)
+        move = Move.from_json(data)
+        gamerid = move.gamerid
+        guess = move.value
 
-        # Try to parse as JSON (assuming it's a Move object)
-        try:
-            move_data = json.loads(message)
-            print("[SERVER] Parsed Move object:", move_data)
+        player_turns.setdefault(gamerid, 0)
+        player_turns[gamerid] += 1
+        turn = player_turns[gamerid]
 
-            # Simulate a server response — modify the value
-            move_data["value"] = "Acknowledged: " + move_data["value"]
-            response = json.dumps(move_data)
-        except json.JSONDecodeError:
-            print("[SERVER] Invalid JSON received.")
-            response = json.dumps({"error": "Invalid JSON"})
+        print(f"[SERVER] Received guess from {gamerid}: {guess} (turn {turn})")
 
-        communication_socket.send(response.encode("utf-8"))
+        # Evaluate guess
+        correct_positions = sum(a == b for a, b in zip(guess, SECRET_CODE))
+        correct_colors = sum(min(guess.count(c), SECRET_CODE.count(c)) for c in set(guess)) - correct_positions
 
-    except Exception as e:
-        print(f"[SERVER] Error: {e}")
+        if guess == SECRET_CODE:
+            result = "win"
+        elif turn >= MAX_TURNS:
+            result = "lose"
+        else:
+            result = f"{correct_positions} correct place(s), {correct_colors} correct color(s)"
 
-    finally:
-        communication_socket.close()
-        print(f"[SERVER] Connection with {address} closed")
+        response_move = Move(
+            gameid=move.gameid,
+            gamerid=move.gamerid,
+            positions=move.positions,
+            colors=move.colors,
+            value=result
+        )
+
+        client_socket.sendall(response_move.to_json().encode("utf-8"))
+        print(f"[SERVER] Sent response: {result}\n")

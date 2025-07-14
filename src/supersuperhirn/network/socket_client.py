@@ -20,10 +20,16 @@ class SocketClient(IHTTPClient):
         return Move.from_json(response)
 
 if __name__ == "__main__":
-    move = Move(gameid=1, gamerid="Player1", positions=4, colors=6, value="1234")
     client = SocketClient("192.168.1.113", 2222)
+    gamerid = input("Enter your name: ")
 
-    response_str = client.sende_anfrage(move)
-    move_response = client.empfange_antwort(response_str)
+    while True:
+        guess = input("Enter guess (4 digits): ")
+        move = Move(gameid=1, gamerid=gamerid, positions=4, colors=6, value=guess)
+        response_str = client.sende_anfrage(move)
+        move_response = client.empfange_antwort(response_str)
 
-    print("[CLIENT] Server responded with:", move_response.__dict__)
+        print("[CLIENT] Server responded with:", move_response.value)
+        if move_response.value in ["win", "lose"]:
+            break
+
