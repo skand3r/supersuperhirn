@@ -1,5 +1,5 @@
-from Spielrunde import Spielrunde
-from SuperSuperHirn.Model.Ergebnis import Ergebnis
+from supersuperhirn.core import Spielrunde
+from supersuperhirn.models.Ergebnis import Ergebnis
 
 
 class Spielbrett:
