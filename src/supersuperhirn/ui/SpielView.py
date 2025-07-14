@@ -310,12 +310,15 @@ class SpielbrettFenster(tk.Toplevel):
 
         self._draw_game_state() # Initial draw
 
-    def _update_dropdown_color(self, selected_value):
-        # Callback for OptionMenu to update its background color
-        for var in self.guess_color_vars:
-            if var.get() == selected_value:
-                dropdown_widget = var._dropdown_widget
-                dropdown_widget.config(bg=self.COLOR_MAP[self.name_to_enum[var.get()]])
+    def _update_dropdown_color(self, var, selected_value):
+        """
+            var: the StringVar whose dropdown changed
+            selected_value: the localized color name (e.g. "Red" or "Blau")
+            """
+        color_enum = self.name_to_enum[selected_value]
+        # update that dropdown’s background
+        dropdown = var._dropdown_widget
+        dropdown.config(bg=self.COLOR_MAP[color_enum])
 
     def _on_dropdown_change(self, *args):
         # This method is called when any guess_color_var changes
@@ -413,8 +416,11 @@ class SpielbrettFenster(tk.Toplevel):
 
         current_guess_colors_str = [var.get() for var in self.guess_color_vars]
         try:
-            current_guess_colors = [self.name_to_enum[color_name]
-                                    for color_name in current_guess_colors_str]
+            current_guess_colors = [
+                self.name_to_enum[color_name]
+                for color_name in current_guess_colors_str
+            ]
+
 
         except KeyError as e:
             messagebox.showerror("Fehler", f"Unbekannte Farbe ausgewählt: {e}. Bitte gültige Farben wählen.")
@@ -441,7 +447,10 @@ class SpielbrettFenster(tk.Toplevel):
     def _handle_human_kodierer_set_code(self):
         code_colors_str = [var.get() for var in self.guess_color_vars]
         try:
-            code_colors = [Farbe[color_name] for color_name in code_colors_str]
+            code_colors = [
+                self.name_to_enum[color_name]
+                for color_name in code_colors_str
+            ]
         except KeyError as e:
             messagebox.showerror("Fehler", f"Unbekannte Farbe ausgewählt: {e}. Bitte gültige Farben wählen.")
             return
@@ -629,11 +638,15 @@ class SpielbrettFenster(tk.Toplevel):
         current_guess_colors_str = [var.get() for var in self.guess_color_vars]
         try:
             # Convert enum names to their integer values as expected by the remote server (e.g., "1,2,3,4")
-            guessed_values_int = [str(self.name_to_enum[color_name].value)
-                                  for color_name in current_guess_colors_str]
+            guessed_values_int = [
+                str(self.name_to_enum[color_name].value)
+                for color_name in current_guess_colors_str
+            ]
             guessed_value_string = ",".join(guessed_values_int)
-            current_guess_colors_enum = [self.name_to_enum[color_name]
-                                         for color_name in current_guess_colors_str] # Store enums for local display
+            current_guess_colors_enum = [
+                self.name_to_enum[color_name]
+                for color_name in current_guess_colors_str
+            ]# Store enums for local display
 
         except KeyError as e:
             messagebox.showerror("Fehler", f"Unbekannte Farbe ausgewählt: {e}. Bitte gültige Farben wählen.")
