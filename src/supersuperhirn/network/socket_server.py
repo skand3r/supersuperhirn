@@ -2,7 +2,7 @@ import socket
 import uuid
 from supersuperhirn.network.Move import Move
 
-HOST = "192.168.1.113"
+HOST = "IPADRESS"
 PORT = 2222
 MAX_TURNS = 10
 

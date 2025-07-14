@@ -28,7 +28,7 @@ class SocketClient(IHTTPClient):
         return Move.from_json(response)
 
 if __name__ == "__main__":
-    client = SocketClient("192.168.1.113", 2222)
+    client = SocketClient("IPaddress", 2222)
     gamerid = input("Enter your name: ")
     rater = RemoteRater(client, gamerid)
 
