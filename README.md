@@ -1,5 +1,6 @@
 # SuperSuperHirn
-
+a variant of the game "Mastermind". 
+Can be played AI vs Human or Human vs AI. You can also choose to be a spectator watching two AIs playing against each others.
 ## Authors
 - Ahmed Al-Bayati
 - Kacper Purtak
